@@ -67,4 +67,18 @@ final class GlanceSnapshotRenderTests: XCTestCase {
             "toast-warning", width: 360
         )
     }
+
+    func testRenderInboxViews() throws {
+        let snap = InboxClassifier.classify(try InboxClassifierTests.mixed(), truncated: false, observedAt: Date())
+        let arrival = ArrivalEvent(
+            newCount: 3,
+            topRows: [.init(row: .pullRequests, count: 2), .init(row: .issues, count: 1)],
+            includesNeedYou: true
+        )
+        let ready = InboxState(phase: .ready, snapshot: snap, lastSuccess: Date().addingTimeInterval(-360))
+        try render(InboxGlance(state: ready), "inbox-compact", width: 90)
+        try render(InboxExpandedSection(state: ready, actions: InboxActions()), "inbox-expanded", width: 480)
+        try render(InboxExpandedSection(state: InboxState(phase: .blocked(.reconnectGitHub)), actions: InboxActions()), "inbox-blocked", width: 480)
+        try render(InboxArrivalToast(arrival: arrival), "inbox-toast", width: 360)
+    }
 }

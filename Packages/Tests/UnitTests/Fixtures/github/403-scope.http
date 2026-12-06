@@ -1,0 +1,6 @@
+HTTP/2.0 403 Forbidden
+X-Ratelimit-Remaining: 4990
+X-Accepted-Oauth-Scopes: notifications, repo
+X-Oauth-Scopes: gist
+
+{"message":"Resource not accessible"}

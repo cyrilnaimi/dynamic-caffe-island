@@ -50,8 +50,18 @@ struct GlanceCluster: View {
         return items.reduce(0, +) + spacing * CGFloat(items.count - 1)
     }
 
-    /// Height each glance adds to the expanded panel.
-    static func expandedHeight(of id: ProfileID) -> CGFloat {
-        id == UsageRingsProfile.id ? 122 : 150
+    /// Height a glance adds to the expanded panel (separator included),
+    /// from its current content so the panel never has empty space.
+    static func expandedHeight(of id: ProfileID, state: AnyProfileState?) -> CGFloat {
+        if id == UsageRingsProfile.id {
+            guard let s = state?.unwrap(as: UsageRingsState.self), s.snapshot != nil else { return 56 }
+            if case .blocked = s.phase { return 56 }
+            return 122
+        }
+        let inbox = state?.unwrap(as: InboxState.self)
+        if case .blocked = inbox?.phase { return 56 }
+        guard let snap = inbox?.snapshot else { return 56 }
+        let rows = max(1, snap.visibleRows.count) // "No unread notifications" takes one row
+        return 32 + CGFloat(rows) * 22 + 26
     }
 }

@@ -1,0 +1,11 @@
+HTTP/2.0 200 OK
+Etag: "129779794515db6491be30d71389208d8612d5656a1a6d55260acb2aecf0306b"
+Content-Type: application/json; charset=utf-8
+X-Poll-Interval: 60
+X-Ratelimit-Limit: 5000
+X-Ratelimit-Remaining: 4995
+X-Ratelimit-Reset: 1796554075
+X-Accepted-Oauth-Scopes: notifications, repo
+X-Oauth-Scopes: gist, read:org, repo, write:packages
+
+[]

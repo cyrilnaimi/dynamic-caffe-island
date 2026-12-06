@@ -1,0 +1,146 @@
+[
+ {
+  "id": "9001",
+  "unread": true,
+  "reason": "review_requested",
+  "updated_at": "2026-12-06T10:00:00Z",
+  "subject": {
+   "title": "Add feature",
+   "url": "https://api.github.com/repos/example/repo/x/1",
+   "type": "PullRequest"
+  },
+  "repository": {
+   "full_name": "example/repo",
+   "private": false
+  },
+  "url": "https://api.github.com/notifications/threads/9001"
+ },
+ {
+  "id": "9002",
+  "unread": true,
+  "reason": "subscribed",
+  "updated_at": "2026-12-06T10:00:00Z",
+  "subject": {
+   "title": "Fix bug",
+   "url": "https://api.github.com/repos/example/repo/x/2",
+   "type": "PullRequest"
+  },
+  "repository": {
+   "full_name": "example/repo",
+   "private": false
+  },
+  "url": "https://api.github.com/notifications/threads/9002"
+ },
+ {
+  "id": "9003",
+  "unread": true,
+  "reason": "mention",
+  "updated_at": "2026-12-06T10:00:00Z",
+  "subject": {
+   "title": "Crash on launch",
+   "url": "https://api.github.com/repos/example/repo/x/3",
+   "type": "Issue"
+  },
+  "repository": {
+   "full_name": "example/repo",
+   "private": false
+  },
+  "url": "https://api.github.com/notifications/threads/9003"
+ },
+ {
+  "id": "9004",
+  "unread": true,
+  "reason": "author",
+  "updated_at": "2026-12-06T10:00:00Z",
+  "subject": {
+   "title": "Docs",
+   "url": "https://api.github.com/repos/example/repo/x/4",
+   "type": "Issue"
+  },
+  "repository": {
+   "full_name": "example/repo",
+   "private": false
+  },
+  "url": "https://api.github.com/notifications/threads/9004"
+ },
+ {
+  "id": "9005",
+  "unread": true,
+  "reason": "ci_activity",
+  "updated_at": "2026-12-06T10:00:00Z",
+  "subject": {
+   "title": "CI workflow run failed for main branch",
+   "url": "https://api.github.com/repos/example/repo/x/5",
+   "type": "CheckSuite"
+  },
+  "repository": {
+   "full_name": "example/repo",
+   "private": false
+  },
+  "url": "https://api.github.com/notifications/threads/9005"
+ },
+ {
+  "id": "9006",
+  "unread": true,
+  "reason": "ci_activity",
+  "updated_at": "2026-12-06T10:00:00Z",
+  "subject": {
+   "title": "Release workflow run succeeded for v1",
+   "url": "https://api.github.com/repos/example/repo/x/6",
+   "type": "WorkflowRun"
+  },
+  "repository": {
+   "full_name": "example/repo",
+   "private": false
+  },
+  "url": "https://api.github.com/notifications/threads/9006"
+ },
+ {
+  "id": "9007",
+  "unread": true,
+  "reason": "subscribed",
+  "updated_at": "2026-12-06T10:00:00Z",
+  "subject": {
+   "title": "v1.2.0",
+   "url": "https://api.github.com/repos/example/repo/x/7",
+   "type": "Release"
+  },
+  "repository": {
+   "full_name": "example/repo",
+   "private": false
+  },
+  "url": "https://api.github.com/notifications/threads/9007"
+ },
+ {
+  "id": "9008",
+  "unread": true,
+  "reason": "security_alert",
+  "updated_at": "2026-12-06T10:00:00Z",
+  "subject": {
+   "title": "Alert",
+   "url": "https://api.github.com/repos/example/repo/x/8",
+   "type": "RepositoryVulnerabilityAlert"
+  },
+  "repository": {
+   "full_name": "example/repo",
+   "private": false
+  },
+  "url": "https://api.github.com/notifications/threads/9008"
+ },
+ {
+  "id": "9009",
+  "unread": false,
+  "reason": "assign",
+  "updated_at": "2026-12-06T10:00:00Z",
+  "subject": {
+   "title": "Already read",
+   "url": "https://api.github.com/repos/example/repo/x/9",
+   "type": "Issue"
+  },
+  "repository": {
+   "full_name": "example/repo",
+   "private": false
+  },
+  "url": "https://api.github.com/notifications/threads/9009"
+ }
+]

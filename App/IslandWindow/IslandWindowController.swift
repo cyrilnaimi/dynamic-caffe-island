@@ -44,6 +44,8 @@ final class IslandUIModel: ObservableObject {
     @Published var glances: [GlanceOccupancy] = []
     /// Enabled glances, for the expanded panel's sections.
     @Published var expandedGlanceIDs: [ProfileID] = []
+    /// Total height of those sections, from their current content.
+    @Published var expandedGlanceHeight: CGFloat = 0
 
     /// Width of the concave "ears" that blend the notch into the top edge.
     static let notchEar: CGFloat = 8
@@ -100,9 +102,6 @@ final class IslandUIModel: ObservableObject {
         return GlanceCluster.width(of: g, compressUsage: compressUsage(for: mode))
     }
 
-    var expandedGlanceHeight: CGFloat {
-        expandedGlanceIDs.reduce(0) { $0 + GlanceCluster.expandedHeight(of: $1) }
-    }
 
     /// Size of the body (ears excluded).
     func bodySize(for mode: Mode) -> CGSize {
@@ -216,7 +215,13 @@ final class IslandWindowController {
             .sink { [weak self] _ in
                 guard let self else { return }
                 let ids = self.appState.enabledGlanceIDs
-                for island in self.islands where island.ui.expandedGlanceIDs != ids { island.ui.expandedGlanceIDs = ids }
+                let height = ids.reduce(CGFloat(0)) {
+                    $0 + GlanceCluster.expandedHeight(of: $1, state: self.appState.glanceStates[$1])
+                }
+                for island in self.islands {
+                    if island.ui.expandedGlanceIDs != ids { island.ui.expandedGlanceIDs = ids }
+                    if island.ui.expandedGlanceHeight != height { island.ui.expandedGlanceHeight = height }
+                }
             }
             .store(in: &cancellables)
         appState.glanceToasts
@@ -384,6 +389,7 @@ final class IslandWindowController {
             if let toast = islands.first?.ui.toast { island.ui.toast = toast }
             island.ui.glances = appState.slotState.glances
             island.ui.expandedGlanceIDs = appState.enabledGlanceIDs
+            island.ui.expandedGlanceHeight = islands.first?.ui.expandedGlanceHeight ?? 0
             islands.append(island)
             island.panel.alphaValue = 0
             island.panel.orderFrontRegardless()

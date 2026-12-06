@@ -12,10 +12,18 @@ final class GlanceSettingsSnapshot: @unchecked Sendable {
     private var _usageInterval = RefreshPolicy.defaultMinutes
     private var _usageNudges = true
     private var _claudePath = ""
+    private var _inboxInterval = RefreshPolicy.defaultMinutes
+    private var _participatingOnly = false
+    private var _showWhenEmpty = false
+    private var _ghPath = ""
 
     var usageInterval: Int { lock.withLock { _usageInterval } }
     var usageNudges: Bool { lock.withLock { _usageNudges } }
     var claudePath: String? { lock.withLock { _claudePath.isEmpty ? nil : _claudePath } }
+    var inboxInterval: Int { lock.withLock { _inboxInterval } }
+    var participatingOnly: Bool { lock.withLock { _participatingOnly } }
+    var showWhenEmpty: Bool { lock.withLock { _showWhenEmpty } }
+    var ghPath: String? { lock.withLock { _ghPath.isEmpty ? nil : _ghPath } }
 
     @MainActor
     func update(from s: AppSettings) {
@@ -23,6 +31,10 @@ final class GlanceSettingsSnapshot: @unchecked Sendable {
             _usageInterval = s.usageIntervalMinutes
             _usageNudges = s.usageNudges
             _claudePath = s.claudePath
+            _inboxInterval = s.inboxIntervalMinutes
+            _participatingOnly = s.inboxParticipatingOnly
+            _showWhenEmpty = s.inboxShowWhenEmpty
+            _ghPath = s.ghPath
         }
     }
 }
@@ -33,6 +45,9 @@ final class GlanceSettingsSnapshot: @unchecked Sendable {
 @MainActor
 final class GlanceRuntime {
     let usage = UsageRingsProfile()
+    let inbox = GitHubInboxProfile()
+    /// Reachability, for GitHub only (Usage makes no request of its own).
+    let network = NetworkGate()
     /// Sleep / lock / Low Power, shared by every glance.
     let activity = SystemActivityMonitor()
 
@@ -72,11 +87,29 @@ final class GlanceRuntime {
         }
         await state.registerGlance(usage, enabled: settings.usageGlanceEnabled)
 
+        inbox.configuration = GitHubInboxConfiguration(
+            intervalMinutes: { snap.inboxInterval },
+            participatingOnly: { snap.participatingOnly },
+            showWhenEmpty: { snap.showWhenEmpty },
+            ghPath: { snap.ghPath },
+            activity: activity,
+            network: network
+        )
+        inbox.openSettings = { [weak self] in
+            Task { @MainActor in self?.openSettings() }
+        }
+        // FR-021: only after the user confirmed using the GitHub CLI's sign-in.
+        await state.registerGlance(inbox, enabled: settings.inboxGlanceEnabled && settings.confirmedUseOfGH)
+
         // Settings → snapshot (read by background sources).
         Publishers.MergeMany(
             settings.$usageIntervalMinutes.map { _ in () }.eraseToAnyPublisher(),
             settings.$usageNudges.map { _ in () }.eraseToAnyPublisher(),
-            settings.$claudePath.map { _ in () }.eraseToAnyPublisher()
+            settings.$claudePath.map { _ in () }.eraseToAnyPublisher(),
+            settings.$inboxIntervalMinutes.map { _ in () }.eraseToAnyPublisher(),
+            settings.$inboxParticipatingOnly.map { _ in () }.eraseToAnyPublisher(),
+            settings.$inboxShowWhenEmpty.map { _ in () }.eraseToAnyPublisher(),
+            settings.$ghPath.map { _ in () }.eraseToAnyPublisher()
         )
         .receive(on: RunLoop.main) // @Published emits before the value changes
         .sink { [weak self] in
@@ -93,6 +126,27 @@ final class GlanceRuntime {
                 Task { await self.state.setGlanceEnabled(UsageRingsProfile.id, enabled) }
             }
             .store(in: &cancellables)
+
+        Publishers.CombineLatest(settings.$inboxGlanceEnabled, settings.$confirmedUseOfGH)
+            .map { $0 && $1 }
+            .dropFirst()
+            .removeDuplicates()
+            .sink { [weak self] enabled in
+                guard let self else { return }
+                Task { await self.state.setGlanceEnabled(GitHubInboxProfile.id, enabled) }
+            }
+            .store(in: &cancellables)
+
+        Publishers.MergeMany(
+            settings.$inboxIntervalMinutes.map { _ in () }.eraseToAnyPublisher(),
+            settings.$inboxParticipatingOnly.map { _ in () }.eraseToAnyPublisher(),
+            settings.$inboxShowWhenEmpty.map { _ in () }.eraseToAnyPublisher(),
+            settings.$ghPath.map { _ in () }.eraseToAnyPublisher()
+        )
+        .dropFirst(4)
+        .debounce(for: .milliseconds(300), scheduler: RunLoop.main)
+        .sink { [weak self] in self?.restart(GitHubInboxProfile.id) }
+        .store(in: &cancellables)
 
         // A new interval applies by restarting the glance's source.
         Publishers.MergeMany(
