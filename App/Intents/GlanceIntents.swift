@@ -42,7 +42,10 @@ struct SetGlanceEnabledIntent: AppIntent {
         guard runtime.setContent(item, enabled) else {
             return .result(dialog: "At least one item stays in the island.")
         }
-        return .result(dialog: enabled ? "Shown in the island." : "Hidden from the island.")
+        // Two literals, not a ternary: older compilers can't infer
+        // IntentDialog through `?:` (CI's Xcode rejected it).
+        if enabled { return .result(dialog: "Shown in the island.") }
+        return .result(dialog: "Hidden from the island.")
     }
 }
 
