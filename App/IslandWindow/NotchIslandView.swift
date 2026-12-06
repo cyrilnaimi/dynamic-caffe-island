@@ -105,18 +105,23 @@ struct NotchIslandView: View {
                 }
                 if mode == .expanded {
                     VStack(alignment: .leading, spacing: 10) {
-                        ExpandedPanel(state: state)
+                        if ui.showsKeepAwake {
+                            ExpandedPanel(state: state)
+                        }
                         // Glance sections (feature 002), one per enabled glance.
-                        ForEach(ui.expandedGlanceIDs, id: \.self) { id in
-                            Rectangle()
-                                .fill(Color.white.opacity(0.12))
-                                .frame(height: 1)
-                                .accessibilityHidden(true)
+                        ForEach(Array(ui.expandedGlanceIDs.enumerated()), id: \.element) { index, id in
+                            if ui.showsKeepAwake || index > 0 {
+                                Rectangle()
+                                    .fill(Color.white.opacity(0.12))
+                                    .frame(height: 1)
+                                    .accessibilityHidden(true)
+                            }
                             if let section = state.glanceExpandedView(id: id) {
                                 section
                             }
                         }
                     }
+                    .padding(.top, ui.showsKeepAwake ? 0 : 12)
                     .transition(reveal)
                 }
                 Spacer(minLength: 0)
@@ -152,6 +157,32 @@ struct NotchIslandView: View {
 
     @ViewBuilder
     private var strip: some View {
+        if ui.showsKeepAwake {
+            keepAwakeStrip
+        } else {
+            glanceOnlyStrip
+        }
+    }
+
+    /// Keep-awake hidden: the glances alone, one per wing.
+    @ViewBuilder
+    private var glanceOnlyStrip: some View {
+        let glances = ui.visibleGlances(for: mode)
+        HStack(spacing: 0) {
+            if let first = glances.first {
+                GlanceCluster(state: state, glances: [first], compressUsage: false)
+            }
+            Spacer(minLength: ui.stripGap)
+            if glances.count > 1 {
+                GlanceCluster(state: state, glances: Array(glances.dropFirst()), compressUsage: false)
+            }
+        }
+        .font(.system(size: 12, weight: .semibold, design: .rounded))
+        .accessibilityElement(children: .contain)
+    }
+
+    @ViewBuilder
+    private var keepAwakeStrip: some View {
         let glances = ui.visibleGlances(for: mode)
         HStack(spacing: 0) {
             HStack(spacing: 8) {

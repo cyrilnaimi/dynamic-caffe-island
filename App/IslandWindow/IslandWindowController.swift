@@ -40,6 +40,8 @@ final class IslandUIModel: ObservableObject {
     @Published var shape: Shape = .notch
     /// "Hidden when idle": draw nothing until a session, toast or hover.
     @Published var hideWhenIdle = false
+    /// Keep-awake content (cup, countdown, sleep timer, controls) shown.
+    @Published var showsKeepAwake = true
     /// Glance cluster (feature 002), from the arbitrator, ≤ 2 entries.
     @Published var glances: [GlanceOccupancy] = []
     /// Enabled glances, for the expanded panel's sections.
@@ -67,13 +69,14 @@ final class IslandUIModel: ObservableObject {
     func mode(for caffeine: CaffeineState) -> Mode {
         if hovering { return .expanded }
         if toast != nil { return .toast }
-        switch caffeine {
-        case .active, .expiring: return .live
-        case .inactive, .error:
-            // FR-003a: while hidden-when-idle, only a noteworthy glance
-            // (≥ 80 % ring, GitHub "need you") brings the island back.
-            return hideWhenIdle && !glances.contains(where: \.isNoteworthy) ? .hidden : .idle
-        }
+        // `.active` and `.expiring` both carry a session (and the countdown).
+        if showsKeepAwake, caffeine.session != nil { return .live }
+        let glancesShown = !visibleGlances(for: .idle).isEmpty
+        // Keep-awake hidden: the island exists only for its glances.
+        if !showsKeepAwake { return glancesShown ? .idle : .hidden }
+        // FR-003a: while hidden-when-idle, only a noteworthy glance
+        // (≥ 80 % ring, GitHub "need you") brings the island back.
+        return hideWhenIdle && !glancesShown ? .hidden : .idle
     }
 
     // MARK: Glances
@@ -107,6 +110,13 @@ final class IslandUIModel: ObservableObject {
     func bodySize(for mode: Mode) -> CGSize {
         let notchW = coversHardwareNotch ? notchWidth : 0
         let cluster = clusterWidth(for: mode)
+        if !showsKeepAwake, mode == .idle || mode == .hidden {
+            // Glances only, spread one per wing.
+            let widths = visibleGlances(for: mode).map { GlanceCluster.width(of: $0.profileID, compressed: false) }
+            let wing = (widths.max() ?? 0) + 16
+            let width = coversHardwareNotch ? notchWidth + 2 * wing : max(90, widths.reduce(0, +) + 8 + 24 + 32)
+            return CGSize(width: width, height: stripHeight)
+        }
         switch mode {
         case .hidden, .idle:
             let base = coversHardwareNotch ? notchWidth : (shape == .pill ? 150 : 170)
@@ -122,7 +132,8 @@ final class IslandUIModel: ObservableObject {
         case .toast:
             return CGSize(width: max(340, notchW + 120), height: stripHeight + 50)
         case .expanded:
-            return CGSize(width: max(480, notchW + 160), height: stripHeight + 124 + expandedGlanceHeight)
+            let keepAwakePanel: CGFloat = showsKeepAwake ? 124 : 14
+            return CGSize(width: max(480, notchW + 160), height: stripHeight + keepAwakePanel + expandedGlanceHeight)
         }
     }
 
@@ -234,9 +245,10 @@ final class IslandWindowController {
             settings.$islandStyle.map { _ in () }.eraseToAnyPublisher(),
             settings.$hideIslandWhenIdle.map { _ in () }.eraseToAnyPublisher(),
             settings.$islandScreen.map { _ in () }.eraseToAnyPublisher(),
-            settings.$fullScreenBehavior.map { _ in () }.eraseToAnyPublisher()
+            settings.$fullScreenBehavior.map { _ in () }.eraseToAnyPublisher(),
+            settings.$islandShowsKeepAwake.map { _ in () }.eraseToAnyPublisher()
         )
-        .dropFirst(4)
+        .dropFirst(5)
         .receive(on: RunLoop.main)
         .sink { [weak self] in self?.syncIslands() }
         .store(in: &cancellables)
@@ -268,7 +280,10 @@ final class IslandWindowController {
 
     // MARK: - Toasts
 
-    func flash(_ text: String, for seconds: TimeInterval = 2.4) {
+    /// - Parameter keepAwake: a keep-awake message, suppressed while the
+    ///   island doesn't show keep-awake content.
+    func flash(_ text: String, for seconds: TimeInterval = 2.4, keepAwake: Bool = true) {
+        if keepAwake, !settings.islandShowsKeepAwake { return }
         show(.text(text), for: seconds)
     }
 
@@ -421,6 +436,7 @@ final class IslandWindowController {
         case .automatic: ui.shape = ui.hasNotch ? .notch : .pill
         }
         ui.hideWhenIdle = settings.hideIslandWhenIdle
+        ui.showsKeepAwake = settings.islandShowsKeepAwake
 
         let size = IslandUIModel.canvas
         island.panel.setFrame(NSRect(

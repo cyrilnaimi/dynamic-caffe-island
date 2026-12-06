@@ -1,72 +1,100 @@
 import SwiftUI
 
-/// Settings ▸ Glances (feature 002): one grouped form, one section per
-/// glance. This is the Claude usage part (T043); GitHub notifications
-/// (T060) and the requirement rows (T071) follow.
+/// Settings ▸ Glances: what the island shows, then each feature's options.
+///
+/// The "Show in the island" list comes from `IslandContentCatalog`, so a
+/// future feature only adds a catalogue entry and its own options section.
+/// At least one item always stays on.
 struct GlancesTab: View {
     @ObservedObject var settings: AppSettings
-    @State private var confirmGH = false
+    @State private var consentFor: IslandContentItem?
 
     var body: some View {
         Form {
-            Section {
-                Toggle("Show Claude usage", isOn: $settings.usageGlanceEnabled)
-                    .help(Text("Activity rings for your Claude plan usage, next to the notch"))
-                Picker("Refresh every", selection: $settings.usageIntervalMinutes) {
-                    ForEach(AppSettings.glanceIntervalChoices, id: \.self) { m in
-                        Text("\(m) min").tag(m)
-                    }
-                }
-                .disabled(!settings.usageGlanceEnabled)
-                if settings.usageIntervalMinutes == 5 {
-                    Text("Uses more energy: each refresh briefly runs Claude Code.")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                }
-                Toggle("Warn at 80 % and 100 %", isOn: $settings.usageNudges)
-                    .disabled(!settings.usageGlanceEnabled)
-                    .help(Text("One short message the first time a ring passes 80 % or 100 % in each period"))
-            } header: {
-                Text("Claude usage")
-            } footer: {
-                // FR-033: exactly what is read and who is contacted.
-                Text("Every \(settings.usageIntervalMinutes) minutes Caffe Island runs your installed Claude Code's own usage report (/usage). Claude Code contacts Anthropic to produce it; Caffe Island itself contacts nothing, reads no credentials and changes no Claude Code setting. The report spends no tokens. Claude Code creates one empty folder for it under ~/.claude/projects/.")
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
+            contentSection
+            claudeSection
             githubSection
         }
         .formStyle(.grouped)
         .scrollDisabled(true)
         .fixedSize(horizontal: false, vertical: true)
-        .alert("Use the GitHub CLI's sign-in?", isPresented: $confirmGH) {
+        .alert(
+            "Use the GitHub CLI's sign-in?",
+            isPresented: Binding(get: { consentFor != nil }, set: { if !$0 { consentFor = nil } })
+        ) {
             Button("Use GitHub CLI") {
                 settings.confirmedUseOfGH = true
-                settings.inboxGlanceEnabled = true
+                consentFor?.setOn(settings, true)
+                consentFor = nil
             }
-            Button("Cancel", role: .cancel) {}
+            Button("Cancel", role: .cancel) { consentFor = nil }
         } message: {
             Text("Caffe Island will ask the GitHub CLI (gh) for its github.com token at each refresh to read your unread notification counts. The token is never stored, and nothing on GitHub is changed or marked as read.")
         }
     }
 
-    /// GitHub notifications (T060). Turning it on the first time asks for
-    /// explicit consent to use the GitHub CLI's sign-in (FR-021).
-    @ViewBuilder
-    private var githubSection: some View {
-        let on = settings.inboxGlanceEnabled && settings.confirmedUseOfGH
+    // MARK: What the island shows
+
+    private var contentSection: some View {
         Section {
-            Toggle("Show GitHub notifications", isOn: Binding(
-                get: { on },
-                set: { want in
-                    if want, !settings.confirmedUseOfGH {
-                        confirmGH = true
-                    } else {
-                        settings.inboxGlanceEnabled = want
+            ForEach(IslandContentCatalog.items) { item in
+                let last = IslandContentCatalog.isLastOn(item, in: settings)
+                Toggle(isOn: Binding(
+                    get: { item.isOn(settings) },
+                    set: { want in
+                        if want, item.needsConsent(settings) {
+                            consentFor = item
+                        } else {
+                            item.setOn(settings, want)
+                        }
                     }
+                )) {
+                    Label(item.title, systemImage: item.systemImage)
                 }
-            ))
-            .help(Text("Unread GitHub notifications, by type, next to the notch"))
+                .disabled(last)
+                .help(last ? Text("At least one item stays on") : Text(item.help))
+            }
+        } header: {
+            Text("Show in the island")
+        } footer: {
+            Text("At least one item stays on. Hiding keep-awake only removes it from the island: it still works from the menu bar, the hotkey and Shortcuts.")
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    // MARK: Claude usage options
+
+    private var claudeSection: some View {
+        Section {
+            Picker("Refresh every", selection: $settings.usageIntervalMinutes) {
+                ForEach(AppSettings.glanceIntervalChoices, id: \.self) { m in
+                    Text("\(m) min").tag(m)
+                }
+            }
+            if settings.usageIntervalMinutes == 5 {
+                Text("Uses more energy: each refresh briefly runs Claude Code.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+            Toggle("Warn at 80 % and 100 %", isOn: $settings.usageNudges)
+                .help(Text("One short message the first time a ring passes 80 % or 100 % in each period"))
+        } header: {
+            Text("Claude usage")
+        } footer: {
+            // FR-033: exactly what is read and who is contacted.
+            Text("Every \(settings.usageIntervalMinutes) minutes Caffe Island runs your installed Claude Code's own usage report (/usage). Claude Code contacts Anthropic to produce it; Caffe Island itself contacts nothing, reads no credentials and changes no Claude Code setting. The report spends no tokens. Claude Code creates one empty folder for it under ~/.claude/projects/.")
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .disabled(!settings.usageGlanceEnabled)
+    }
+
+    // MARK: GitHub notifications options
+
+    private var githubSection: some View {
+        let on = IslandContentCatalog.githubNotifications.isOn(settings)
+        return Section {
             Picker("Refresh every", selection: $settings.inboxIntervalMinutes) {
                 ForEach(AppSettings.glanceIntervalChoices, id: \.self) { m in
                     Text("\(m) min").tag(m)
@@ -85,6 +113,9 @@ struct GlancesTab: View {
                     Spacer()
                     // FR-029: stops, clears counts, asks again next time; never signs out of gh.
                     Button("Disconnect GitHub") {
+                        if IslandContentCatalog.isLastOn(IslandContentCatalog.githubNotifications, in: settings) {
+                            settings.islandShowsKeepAwake = true // keep at least one item on
+                        }
                         settings.inboxGlanceEnabled = false
                         settings.confirmedUseOfGH = false
                     }

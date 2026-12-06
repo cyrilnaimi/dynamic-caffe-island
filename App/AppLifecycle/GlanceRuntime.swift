@@ -171,6 +171,9 @@ final class GlanceRuntime {
     /// FR-015c: the usage report spent tokens. Turn the glance off and say why.
     private func disableUsageForSafety() {
         logger.error("Claude usage report started a model turn; glance disabled for safety")
+        if !settings.islandShowsKeepAwake, !(settings.inboxGlanceEnabled && settings.confirmedUseOfGH) {
+            settings.islandShowsKeepAwake = true // the island always shows at least one item
+        }
         settings.usageGlanceEnabled = false
         notify(String(localized: "Claude usage turned off for safety"))
     }

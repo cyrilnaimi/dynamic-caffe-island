@@ -36,7 +36,7 @@ final class AppRuntime {
         await state.bootstrap()
         island.start()
         glances.openSettings = { [weak self] in self?.settingsWindow.show(tab: .glances) }
-        glances.notify = { [weak self] in self?.island.flash($0) }
+        glances.notify = { [weak self] in self?.island.flash($0, keepAwake: false) }
         await glances.start()
 
         settings.$hotKeyEnabled

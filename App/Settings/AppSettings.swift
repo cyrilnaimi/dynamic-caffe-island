@@ -100,6 +100,11 @@ final class AppSettings: ObservableObject {
     @Published var batteryThreshold: Int { didSet { save(batteryThreshold, Key.batteryThreshold) } }
     @Published var onlyOnPowerAdapter: Bool { didSet { save(onlyOnPowerAdapter, Key.onlyOnPowerAdapter) } }
 
+    /// Show keep-awake (cup, countdown, controls) and the sleep countdown in
+    /// the island. Keep-awake itself still works from the menu bar, hotkey
+    /// and Shortcuts when this is off.
+    @Published var islandShowsKeepAwake: Bool { didSet { save(islandShowsKeepAwake, Key.islandShowsKeepAwake) } }
+
     // MARK: Glances (feature 002, data-model §5). Both off by default (FR-001).
 
     static let glanceIntervalChoices = [5, 10, 15, 30]
@@ -134,6 +139,7 @@ final class AppSettings: ObservableObject {
         static let hotKeyEnabled = "hotKeyEnabled"
         static let batteryThreshold = "batteryThreshold"
         static let onlyOnPowerAdapter = "onlyOnPowerAdapter"
+        static let islandShowsKeepAwake = "island.showKeepAwake"
         static let usageEnabled = "glance.usage.enabled"
         static let usageInterval = "glance.usage.intervalMinutes"
         static let usageNudges = "glance.usage.nudges"
@@ -171,6 +177,7 @@ final class AppSettings: ObservableObject {
         hotKeyEnabled = bool(Key.hotKeyEnabled, true)
         batteryThreshold = int(Key.batteryThreshold, 0, in: Self.batteryThresholdChoices)
         onlyOnPowerAdapter = bool(Key.onlyOnPowerAdapter, false)
+        islandShowsKeepAwake = bool(Key.islandShowsKeepAwake, true)
         usageGlanceEnabled = bool(Key.usageEnabled, false)
         usageIntervalMinutes = int(Key.usageInterval, 15, in: Self.glanceIntervalChoices)
         usageNudges = bool(Key.usageNudges, true)
