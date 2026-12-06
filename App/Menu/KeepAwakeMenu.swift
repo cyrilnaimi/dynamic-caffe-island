@@ -7,6 +7,7 @@ import SwiftUI
 struct KeepAwakeMenu: View {
     @ObservedObject var state: AppState
     @ObservedObject var login = LaunchAtLogin.shared
+    @ObservedObject var settings = AppSettings.shared
 
     var body: some View {
         Group {
@@ -44,6 +45,27 @@ struct KeepAwakeMenu: View {
                     } label: {
                         Text(verbatim: app.localizedName ?? app.bundleIdentifier ?? "#\(app.processIdentifier)")
                     }
+                }
+            }
+
+            Divider()
+
+            // What the island shows (FR-003b, T066): same list and rules as Settings.
+            Menu("Show in Island") {
+                ForEach(IslandContentCatalog.items) { item in
+                    Toggle(item.title, isOn: Binding(
+                        get: { item.isOn(settings) },
+                        set: { AppRuntime.shared.glances.setContent(item, $0) }
+                    ))
+                    .disabled(IslandContentCatalog.isLastOn(item, in: settings))
+                }
+                Divider()
+                Button("Refresh Glances") {
+                    AppRuntime.shared.glances.refreshAll()
+                }
+                .disabled(!settings.usageGlanceEnabled && !(settings.inboxGlanceEnabled && settings.confirmedUseOfGH))
+                Button("Glance Settings…") {
+                    AppRuntime.shared.showGlanceSettings()
                 }
             }
 

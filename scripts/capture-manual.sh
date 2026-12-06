@@ -23,7 +23,8 @@ for w in l where (w[\"kCGWindowOwnerName\"] as? String)?.contains(\"Caffe\") == 
 }" 2>/dev/null
 }
 island() { screencapture -x -o -l "$(win 27 "")" "$IMG/$1.png"; }
-send() { open -g "$1"; sleep "${2:-1.5}"; }
+# -a: the links must reach the app under test, not another installed copy.
+send() { open -g -a "$APP" "$1"; sleep "${2:-1.5}"; }
 
 for lang in en fr; do
   case $lang in
@@ -41,6 +42,24 @@ for lang in en fr; do
   send "caffe://stop" 0.7;             island "$lang-stopped"; sleep 3
   send "caffe://pick" 2
   screencapture -x -o -l "$(win "" "$title")" "$IMG/$lang-until-window.png"
+
+  # Glances (feature 002). Turned on with launch arguments only, so the
+  # user's own settings are untouched; "show when empty" keeps the GitHub
+  # mark visible with an empty inbox.
+  case $lang in
+    en) settings_title="Caffe Island Settings" ;;
+    fr) settings_title="Réglages de Caffe Island" ;;
+  esac
+  glances=(-glance.usage.enabled YES -glance.inbox.enabled YES -glance.inbox.confirmedUseOfGH YES -glance.inbox.showWhenEmpty YES)
+  pkill -x "Caffe Island" 2>/dev/null || true; sleep 1
+  open "$APP" --args -AppleLanguages "($lang)" "${glances[@]}" -settingsTab glances; sleep 14
+  island "$lang-glances"
+  send "caffe://peek" 1.5;             island "$lang-glances-expanded"; sleep 5
+  send "caffe://settings/usage" 9
+  screencapture -x -o -l "$(win "" "$settings_title")" "$IMG/$lang-settings-glances.png"
+  pkill -x "Caffe Island" 2>/dev/null || true; sleep 1
+  open "$APP" --args -AppleLanguages "($lang)" "${glances[@]}" -island.showKeepAwake NO; sleep 14
+  island "$lang-glances-only"
 done
 
 sips -Z 256 "$ROOT/App/Assets.xcassets/AppIcon.appiconset/icon_1024.png" --out "$IMG/icon.png" >/dev/null
@@ -56,5 +75,5 @@ for f in glob.glob(sys.argv[1] + "/*-*.png"):
         l, t, r, b = box
         im.crop((max(0, l - 12), t, min(im.width, r + 12), min(im.height, b + 16))).save(f, optimize=True)
 PY
-pkill -x "Caffe Island"; sleep 1; open "$APP"
+pkill -x "Caffe Island"; sleep 1
 ls -1 "$IMG"

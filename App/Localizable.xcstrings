@@ -2,6 +2,49 @@
   "sourceLanguage": "en",
   "version": "1.0",
   "strings": {
+    " (Claude Code %@)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " (Claude Code %@)"
+          }
+        }
+      }
+    },
+    "%@": {
+      "shouldTranslate": false
+    },
+    "%@ %lld percent": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %lld pour cent"
+          }
+        }
+      }
+    },
+    "%@ at %lld%%": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ à %lld %%"
+          }
+        }
+      }
+    },
+    "%@ at %lld%% · resets %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ à %lld %% · réinitialisation %@"
+          }
+        }
+      }
+    },
     "%@ finished. Your Mac can sleep": {
       "comment": "Toast when the watched app/command exits; %@ is its name (“Xcode”, “make”).",
       "localizations": {
@@ -23,6 +66,26 @@
         }
       }
     },
+    "%@ limit reached": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ : limite atteinte"
+          }
+        }
+      }
+    },
+    "%@ limit reached · resets %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ : limite atteinte · réinitialisation %@"
+          }
+        }
+      }
+    },
     "%@ remaining": {
       "comment": "VoiceOver label of the big countdown; %@ is a duration like “12 min”.",
       "localizations": {
@@ -30,6 +93,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ restantes"
+          }
+        }
+      }
+    },
+    "%@ unread": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ non lues"
+          }
+        }
+      }
+    },
+    "%@, %lld percent used": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %lld pour cent utilisés"
+          }
+        }
+      }
+    },
+    "%@, %lld percent used, resets at %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %lld pour cent utilisés, réinitialisation à %@"
+          }
+        }
+      }
+    },
+    "%@, %lld, %lld failed": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %lld, dont %lld en échec"
+          }
+        }
+      }
+    },
+    "%@, limit reached, resets at %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, limite atteinte, réinitialisation à %@"
+          }
+        }
+      }
+    },
+    "%@, not available": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, non disponible"
+          }
+        }
+      }
+    },
+    "%lld failed": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld en échec"
+          }
+        }
+      }
+    },
+    "%lld min": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld min"
+          }
+        }
+      }
+    },
+    "%lld need you": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld pour vous"
+          }
+        }
+      }
+    },
+    "%lld new": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nouvelles"
+          }
+        }
+      }
+    },
+    "%lld new GitHub notifications: %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nouvelles notifications GitHub : %@"
+          }
+        }
+      }
+    },
+    "%lld unread GitHub notifications": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld notifications GitHub non lues"
+          }
+        }
+      }
+    },
+    "%lld unread GitHub notifications, %lld need you": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld notifications GitHub non lues, dont %lld pour vous"
           }
         }
       }
@@ -158,6 +351,26 @@
         }
       }
     },
+    "Acknowledgements…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remerciements…"
+          }
+        }
+      }
+    },
+    "Activity rings for your Claude plan usage": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anneaux d’activité pour l’utilisation de votre forfait Claude"
+          }
+        }
+      }
+    },
     "Add 1 hour": {
       "localizations": {
         "fr": {
@@ -205,6 +418,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "App"
+          }
+        }
+      }
+    },
+    "At least one item stays in the island": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Au moins un élément reste dans l’île"
+          }
+        }
+      }
+    },
+    "At least one item stays in the island.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Au moins un élément reste dans l’île."
+          }
+        }
+      }
+    },
+    "At least one item stays on": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Au moins un élément reste activé"
+          }
+        }
+      }
+    },
+    "At least one item stays on. Hiding keep-awake only removes it from the island: it still works from the menu bar, the hotkey and Shortcuts.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Au moins un élément reste activé. Masquer le maintien en éveil le retire seulement de l’île : il fonctionne toujours depuis la barre des menus, le raccourci clavier et Raccourcis."
           }
         }
       }
@@ -282,6 +535,16 @@
         }
       }
     },
+    "Caffe Island will ask the GitHub CLI (gh) for its github.com token at each refresh to read your unread notification counts. The token is never stored, and nothing on GitHub is changed or marked as read.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caffe Island demandera au GitHub CLI (gh) son jeton github.com à chaque actualisation pour lire le nombre de vos notifications non lues. Le jeton n’est jamais conservé, et rien n’est modifié ni marqué comme lu sur GitHub."
+          }
+        }
+      }
+    },
     "Caffeinated indefinitely": {
       "localizations": {
         "fr": {
@@ -312,12 +575,72 @@
         }
       }
     },
+    "Caffeine": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caféine"
+          }
+        }
+      }
+    },
     "Cancel": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Annuler"
+          }
+        }
+      }
+    },
+    "Check again": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifier à nouveau"
+          }
+        }
+      }
+    },
+    "Checks / Actions": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifications / Actions"
+          }
+        }
+      }
+    },
+    "Choose the claude executable": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez l’exécutable claude"
+          }
+        }
+      }
+    },
+    "Choose the executable if it's installed somewhere else": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez l’exécutable s’il est installé ailleurs"
+          }
+        }
+      }
+    },
+    "Choose the gh executable": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez l’exécutable gh"
           }
         }
       }
@@ -332,12 +655,152 @@
         }
       }
     },
+    "Claude Code didn't answer in 15 s": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code n’a pas répondu en 15 s"
+          }
+        }
+      }
+    },
+    "Claude Code failed to produce the report": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code n’a pas pu produire le rapport"
+          }
+        }
+      }
+    },
+    "Claude Code installed": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code installé"
+          }
+        }
+      }
+    },
+    "Claude Code not found": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code introuvable"
+          }
+        }
+      }
+    },
+    "Claude Usage": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utilisation Claude"
+          }
+        }
+      }
+    },
+    "Claude plan usage as activity rings": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’utilisation du forfait Claude en anneaux d’activité"
+          }
+        }
+      }
+    },
+    "Claude usage": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utilisation de Claude"
+          }
+        }
+      }
+    },
+    "Claude usage isn't available. Turn it on in Caffe Island's Settings.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’utilisation de Claude n’est pas disponible. Activez-la dans les Réglages de Caffe Island."
+          }
+        }
+      }
+    },
+    "Claude usage turned off for safety": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utilisation de Claude désactivée par sécurité"
+          }
+        }
+      }
+    },
+    "Claude usage: %@. Highest %lld percent.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utilisation de Claude : %@. Maximum %lld pour cent."
+          }
+        }
+      }
+    },
     "Coffee’s over. Your Mac can sleep": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Café terminé. Votre Mac peut dormir"
+          }
+        }
+      }
+    },
+    "Confirm the GitHub CLI sign-in in Settings first.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmez d’abord la connexion GitHub CLI dans les Réglages."
+          }
+        }
+      }
+    },
+    "Copied": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copié"
+          }
+        }
+      }
+    },
+    "Copy command": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier la commande"
+          }
+        }
+      }
+    },
+    "Couldn't reach GitHub": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de joindre GitHub"
           }
         }
       }
@@ -358,6 +821,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Durée par défaut"
+          }
+        }
+      }
+    },
+    "Disabled for safety: the usage report started a model turn": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactivé par sécurité : le rapport d’utilisation a lancé un tour de modèle"
+          }
+        }
+      }
+    },
+    "Disconnect GitHub": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déconnecter GitHub"
+          }
+        }
+      }
+    },
+    "Discussions": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discussions"
           }
         }
       }
@@ -404,6 +897,26 @@
         }
       }
     },
+    "Every %lld minutes Caffe Island runs your installed Claude Code's own usage report (/usage). Claude Code contacts Anthropic to produce it; Caffe Island itself contacts nothing, reads no credentials and changes no Claude Code setting. The report spends no tokens. Claude Code creates one empty folder for it under ~/.claude/projects/.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toutes les %lld minutes, Caffe Island lance le rapport d’utilisation de votre Claude Code installé (/usage). Claude Code contacte Anthropic pour le produire ; Caffe Island ne contacte rien lui-même, ne lit aucun identifiant et ne modifie aucun réglage de Claude Code. Le rapport ne consomme aucun jeton. Claude Code crée pour cela un dossier vide dans ~/.claude/projects/."
+          }
+        }
+      }
+    },
+    "Fix the ❌ rows below first.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corrigez d’abord les lignes ❌ ci-dessous."
+          }
+        }
+      }
+    },
     "Floating pill": {
       "localizations": {
         "fr": {
@@ -424,12 +937,142 @@
         }
       }
     },
+    "Get Claude Usage": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obtenir l’utilisation de Claude"
+          }
+        }
+      }
+    },
+    "Get Unread GitHub Notifications": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obtenir les notifications GitHub non lues"
+          }
+        }
+      }
+    },
+    "GitHub CLI (gh) not found": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub CLI (gh) introuvable"
+          }
+        }
+      }
+    },
+    "GitHub CLI installed": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub CLI installé"
+          }
+        }
+      }
+    },
+    "GitHub Unread": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub non lues"
+          }
+        }
+      }
+    },
+    "GitHub notifications": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications GitHub"
+          }
+        }
+      }
+    },
+    "GitHub notifications aren't available. Turn them on in Caffe Island's Settings.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les notifications GitHub ne sont pas disponibles. Activez-les dans les Réglages de Caffe Island."
+          }
+        }
+      }
+    },
+    "GitHub notifications unavailable": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications GitHub indisponibles"
+          }
+        }
+      }
+    },
+    "GitHub refused the sign-in": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub a refusé la connexion"
+          }
+        }
+      }
+    },
+    "Glance": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aperçu"
+          }
+        }
+      }
+    },
+    "Glance Settings…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages des aperçus…"
+          }
+        }
+      }
+    },
+    "Glances": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aperçus"
+          }
+        }
+      }
+    },
     "Has no effect on Macs without a battery.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Sans effet sur les Mac sans batterie."
+          }
+        }
+      }
+    },
+    "Hidden from the island.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masqué dans l’île."
           }
         }
       }
@@ -494,6 +1137,16 @@
         }
       }
     },
+    "Install…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installer…"
+          }
+        }
+      }
+    },
     "Island": {
       "comment": "Settings tab for the notch/pill island.",
       "localizations": {
@@ -512,6 +1165,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Île seulement"
+          }
+        }
+      }
+    },
+    "Issues": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tickets"
           }
         }
       }
@@ -636,6 +1299,16 @@
         }
       }
     },
+    "Keep awake & sleep countdown": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maintien en éveil et compte à rebours de veille"
+          }
+        }
+      }
+    },
     "Keep awake for 1 hour": {
       "localizations": {
         "fr": {
@@ -716,6 +1389,16 @@
         }
       }
     },
+    "Keep the Mac awake for a chosen duration.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garde le Mac éveillé pendant une durée choisie."
+          }
+        }
+      }
+    },
     "Keep the Mac awake until the chosen time (Return)": {
       "localizations": {
         "fr": {
@@ -762,6 +1445,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Laisser le Mac dormir"
+          }
+        }
+      }
+    },
+    "Limit reached": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limite atteinte"
+          }
+        }
+      }
+    },
+    "Locate…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Localiser…"
           }
         }
       }
@@ -850,12 +1553,92 @@
         }
       }
     },
+    "Needs Claude Code": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nécessite Claude Code"
+          }
+        }
+      }
+    },
+    "Needs a GitHub CLI sign-in": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nécessite une connexion GitHub CLI"
+          }
+        }
+      }
+    },
+    "Needs the GitHub CLI": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nécessite le GitHub CLI"
+          }
+        }
+      }
+    },
+    "Needs the notifications or repo scope": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nécessite la portée notifications ou repo"
+          }
+        }
+      }
+    },
     "Never": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Jamais"
+          }
+        }
+      }
+    },
+    "No plan usage for API-key sign-ins": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas d’utilisation de forfait avec une clé API"
+          }
+        }
+      }
+    },
+    "No unread notifications": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune notification non lue"
+          }
+        }
+      }
+    },
+    "Not recognised": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non reconnu"
+          }
+        }
+      }
+    },
+    "Not updated recently.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas mis à jour récemment."
           }
         }
       }
@@ -870,12 +1653,42 @@
         }
       }
     },
+    "OK": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "OK · %@ unread": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK · %@ non lues"
+          }
+        }
+      }
+    },
     "On battery. Your Mac can sleep": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Sur batterie. Votre Mac peut dormir"
+          }
+        }
+      }
+    },
+    "One short message the first time a ring passes 80 % or 100 % in each period": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un court message la première fois qu’un anneau dépasse 80 % ou 100 % dans chaque période"
           }
         }
       }
@@ -890,12 +1703,42 @@
         }
       }
     },
+    "Only notifications I'm participating in": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seulement les notifications où je participe"
+          }
+        }
+      }
+    },
+    "Open GitHub notifications in the browser": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir les notifications GitHub dans le navigateur"
+          }
+        }
+      }
+    },
     "Open Login Items…": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Ouvrir Ouverture…"
+          }
+        }
+      }
+    },
+    "Open Settings": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir les Réglages"
           }
         }
       }
@@ -920,12 +1763,62 @@
         }
       }
     },
+    "Open the Claude usage settings": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir les réglages de l’utilisation de Claude"
+          }
+        }
+      }
+    },
+    "Open the GitHub notifications settings": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir les réglages des notifications GitHub"
+          }
+        }
+      }
+    },
+    "Open your Claude usage page": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir votre page d’utilisation Claude"
+          }
+        }
+      }
+    },
+    "Open your GitHub notifications": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir vos notifications GitHub"
+          }
+        }
+      }
+    },
     "Opening at login never keeps the Mac awake by itself.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "L’ouverture à la connexion ne garde jamais le Mac éveillé à elle seule."
+          }
+        }
+      }
+    },
+    "Other": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autres"
           }
         }
       }
@@ -940,12 +1833,42 @@
         }
       }
     },
+    "Permission to read notifications": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autorisation de lire les notifications"
+          }
+        }
+      }
+    },
     "Pick a duration to stay awake": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Choisissez une durée d’éveil"
+          }
+        }
+      }
+    },
+    "Plan usage available": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utilisation du forfait disponible"
+          }
+        }
+      }
+    },
+    "Pull requests": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pull requests"
           }
         }
       }
@@ -970,12 +1893,182 @@
         }
       }
     },
+    "Rate-limited by GitHub, try again later": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limité par GitHub, réessayez plus tard"
+          }
+        }
+      }
+    },
+    "Reading Claude usage…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lecture de l’utilisation de Claude…"
+          }
+        }
+      }
+    },
+    "Reading GitHub notifications…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lecture des notifications GitHub…"
+          }
+        }
+      }
+    },
+    "Reconnect GitHub": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reconnecter GitHub"
+          }
+        }
+      }
+    },
+    "Reconnect GitHub: sign in with the GitHub CLI": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reconnecter GitHub : connectez-vous avec le GitHub CLI"
+          }
+        }
+      }
+    },
+    "Refresh Claude usage": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualiser l’utilisation de Claude"
+          }
+        }
+      }
+    },
+    "Refresh GitHub notifications": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualiser les notifications GitHub"
+          }
+        }
+      }
+    },
+    "Refresh Glances": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualiser les aperçus"
+          }
+        }
+      }
+    },
+    "Refresh a Glance": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualiser un aperçu"
+          }
+        }
+      }
+    },
+    "Refresh every": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualiser toutes les"
+          }
+        }
+      }
+    },
+    "Refresh now": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualiser maintenant"
+          }
+        }
+      }
+    },
+    "Refreshes Claude usage or GitHub notifications now (at most once a minute).": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualise maintenant l’utilisation de Claude ou les notifications GitHub (au plus une fois par minute)."
+          }
+        }
+      }
+    },
+    "Releases": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versions"
+          }
+        }
+      }
+    },
+    "Requires the GitHub CLI (gh), signed in to github.com. Every %lld minutes (never more often than GitHub allows) Caffe Island reads your unread notification counts from api.github.com, by type. It never shows or stores titles, repositories or people, and never marks anything as read.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nécessite le GitHub CLI (gh), connecté à github.com. Toutes les %lld minutes (jamais plus souvent que GitHub ne l’autorise), Caffe Island lit le nombre de vos notifications non lues sur api.github.com, par type. Il n’affiche ni ne conserve jamais de titres, dépôts ou personnes, et ne marque jamais rien comme lu."
+          }
+        }
+      }
+    },
     "Reserves room for the timer so icons next to it never move.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Réserve la place du minuteur pour que les icônes voisines ne bougent jamais."
+          }
+        }
+      }
+    },
+    "Returns the number of unread GitHub notifications shown in the island.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renvoie le nombre de notifications GitHub non lues affiché dans l’île."
+          }
+        }
+      }
+    },
+    "Returns your Claude plan usage as shown in the island, e.g. \"Session 2 %, Week 23 %, Fable 18 %\".": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renvoie l’utilisation de votre forfait Claude affichée dans l’île, par ex. « Session 2 %, Semaine 23 %, Fable 18 % »."
+          }
+        }
+      }
+    },
+    "Run the requirements check again": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relancer la vérification des prérequis"
           }
         }
       }
@@ -987,6 +2080,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Économiseur d’écran dans %@"
+          }
+        }
+      }
+    },
+    "See the test read": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voir la lecture test"
+          }
+        }
+      }
+    },
+    "Session": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session"
+          }
+        }
+      }
+    },
+    "Session %lld %%": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session %lld %%"
           }
         }
       }
@@ -1007,6 +2130,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Afficher"
+          }
+        }
+      }
+    },
+    "Show ${glance} in the island: ${enabled}": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher ${glance} dans l’île : ${enabled}"
           }
         }
       }
@@ -1032,12 +2165,32 @@
         }
       }
     },
+    "Show in Island": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher dans l’île"
+          }
+        }
+      }
+    },
     "Show in menu bar": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Afficher dans la barre des menus"
+          }
+        }
+      }
+    },
+    "Show in the island": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher dans l’île"
           }
         }
       }
@@ -1052,6 +2205,16 @@
         }
       }
     },
+    "Show or Hide a Glance": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher ou masquer un aperçu"
+          }
+        }
+      }
+    },
     "Show time remaining on the Dock icon": {
       "comment": "Dock badge toggle (“25m”, “1h05”, “∞”).",
       "localizations": {
@@ -1059,6 +2222,126 @@
           "stringUnit": {
             "state": "translated",
             "value": "Afficher le temps restant sur l’icône du Dock"
+          }
+        }
+      }
+    },
+    "Show when there's nothing unread": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher même sans notification non lue"
+          }
+        }
+      }
+    },
+    "Shown in the island.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Affiché dans l’île."
+          }
+        }
+      }
+    },
+    "Shows or hides Claude usage or GitHub notifications in the island.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Affiche ou masque l’utilisation de Claude ou les notifications GitHub dans l’île."
+          }
+        }
+      }
+    },
+    "Shows the time remaining until the next display sleep, screensaver, or system sleep.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Affiche le temps restant avant la prochaine veille de l’écran, l’économiseur d’écran ou la suspension d’activité."
+          }
+        }
+      }
+    },
+    "Sign in to Claude Code": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connectez-vous à Claude Code"
+          }
+        }
+      }
+    },
+    "Signed in": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecté"
+          }
+        }
+      }
+    },
+    "Signed in to github.com": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecté à github.com"
+          }
+        }
+      }
+    },
+    "Signed in with a subscription": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecté avec un abonnement"
+          }
+        }
+      }
+    },
+    "Signed out": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déconnecté"
+          }
+        }
+      }
+    },
+    "Signed out: run claude and sign in": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déconnecté : lancez claude et connectez-vous"
+          }
+        }
+      }
+    },
+    "Signed out: run gh auth login": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déconnecté : lancez gh auth login"
+          }
+        }
+      }
+    },
+    "Sleep Countdown": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compte à rebours de veille"
           }
         }
       }
@@ -1125,6 +2408,16 @@
         }
       }
     },
+    "Stop reading notifications. You stay signed in to the GitHub CLI.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêter de lire les notifications. Vous restez connecté au GitHub CLI."
+          }
+        }
+      }
+    },
     "Stop when battery is below": {
       "localizations": {
         "fr": {
@@ -1155,12 +2448,42 @@
         }
       }
     },
+    "Test read": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lecture test"
+          }
+        }
+      }
+    },
     "That process has already finished": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Ce processus est déjà terminé"
+          }
+        }
+      }
+    },
+    "The GitHub CLI didn't answer": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le GitHub CLI n’a pas répondu"
+          }
+        }
+      }
+    },
+    "The coffee cup, the keep-awake countdown and its controls, and the time until the Mac sleeps": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tasse de café, le compte à rebours de maintien en éveil et ses commandes, et le temps avant la veille du Mac"
           }
         }
       }
@@ -1175,12 +2498,42 @@
         }
       }
     },
+    "The report started a model turn": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le rapport a lancé un tour de modèle"
+          }
+        }
+      }
+    },
+    "Third-party licences (Octicons) and trademark notes": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Licences tierces (Octicons) et mentions de marques"
+          }
+        }
+      }
+    },
     "Time": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Heure"
+          }
+        }
+      }
+    },
+    "Timed out": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Délai dépassé"
           }
         }
       }
@@ -1235,6 +2588,16 @@
         }
       }
     },
+    "Unread GitHub notifications, by type": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications GitHub non lues, par type"
+          }
+        }
+      }
+    },
     "Until a specific time…": {
       "localizations": {
         "fr": {
@@ -1256,12 +2619,172 @@
         }
       }
     },
+    "Updated %lld min ago": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mis à jour il y a %lld min"
+          }
+        }
+      }
+    },
+    "Updated just now": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mis à jour à l’instant"
+          }
+        }
+      }
+    },
+    "Usage format not recognised": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Format d’utilisation non reconnu"
+          }
+        }
+      }
+    },
+    "Usage format not recognised (Claude Code %@)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Format d’utilisation non reconnu (Claude Code %@)"
+          }
+        }
+      }
+    },
+    "Usage limits aren't available for this account": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les limites d’utilisation ne sont pas disponibles pour ce compte"
+          }
+        }
+      }
+    },
+    "Usage report readable": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rapport d’utilisation lisible"
+          }
+        }
+      }
+    },
+    "Use GitHub CLI": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser GitHub CLI"
+          }
+        }
+      }
+    },
+    "Use the GitHub CLI's sign-in?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser la connexion du GitHub CLI ?"
+          }
+        }
+      }
+    },
     "Used by the keyboard shortcut and `caffe toggle`.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Utilisée par le raccourci clavier et `caffe toggle`."
+          }
+        }
+      }
+    },
+    "Uses more energy: each refresh briefly runs Claude Code.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consomme plus d’énergie : chaque actualisation lance brièvement Claude Code."
+          }
+        }
+      }
+    },
+    "Uses the GitHub CLI's sign-in for github.com.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utilise la connexion du GitHub CLI pour github.com."
+          }
+        }
+      }
+    },
+    "Warn at 80 % and 100 %": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avertir à 80 % et 100 %"
+          }
+        }
+      }
+    },
+    "Week": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semaine"
+          }
+        }
+      }
+    },
+    "Week %lld %%": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semaine %lld %%"
+          }
+        }
+      }
+    },
+    "Week (%@)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semaine (%@)"
+          }
+        }
+      }
+    },
+    "Week · %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semaine · %@"
+          }
+        }
+      }
+    },
+    "Week · all models": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semaine · tous modèles"
           }
         }
       }
@@ -1292,6 +2815,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Votre Mac ne se mettra pas en veille avant cette heure."
+          }
+        }
+      }
+    },
+    "accepted by GitHub": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "acceptée par GitHub"
+          }
+        }
+      }
+    },
+    "blocking": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bloquant"
+          }
+        }
+      }
+    },
+    "checking": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vérification"
           }
         }
       }
@@ -1328,6 +2881,36 @@
         }
       }
     },
+    "met": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rempli"
+          }
+        }
+      }
+    },
+    "needs action": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "action requise"
+          }
+        }
+      }
+    },
+    "scope: %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "portée : %@"
+          }
+        }
+      }
+    },
     "until %@": {
       "comment": "%@ = a localised clock time, e.g. “19:45” / “7:45 PM”.",
       "localizations": {
@@ -1345,6 +2928,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "jusqu’à l’arrêt"
+          }
+        }
+      }
+    },
+    "waiting": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en attente"
           }
         }
       }

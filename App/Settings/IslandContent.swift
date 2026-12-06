@@ -7,6 +7,8 @@ import SwiftUI
 struct IslandContentItem: Identifiable {
     let id: String
     let title: LocalizedStringKey
+    /// The same title as a plain string, for AppKit menus.
+    let menuTitle: String
     let systemImage: String
     let help: LocalizedStringKey
     let isOn: @MainActor (AppSettings) -> Bool
@@ -19,6 +21,7 @@ enum IslandContentCatalog {
     static let keepAwake = IslandContentItem(
         id: "keep-awake",
         title: "Keep awake & sleep countdown",
+        menuTitle: String(localized: "Keep awake & sleep countdown"),
         systemImage: "cup.and.saucer",
         help: "The coffee cup, the keep-awake countdown and its controls, and the time until the Mac sleeps",
         isOn: { $0.islandShowsKeepAwake },
@@ -28,6 +31,7 @@ enum IslandContentCatalog {
     static let claudeUsage = IslandContentItem(
         id: "claude-usage",
         title: "Claude usage",
+        menuTitle: String(localized: "Claude usage"),
         systemImage: "circle.circle",
         help: "Activity rings for your Claude plan usage",
         isOn: { $0.usageGlanceEnabled },
@@ -37,6 +41,7 @@ enum IslandContentCatalog {
     static let githubNotifications = IslandContentItem(
         id: "github-notifications",
         title: "GitHub notifications",
+        menuTitle: String(localized: "GitHub notifications"),
         systemImage: "bell",
         help: "Unread GitHub notifications, by type",
         isOn: { $0.inboxGlanceEnabled && $0.confirmedUseOfGH },

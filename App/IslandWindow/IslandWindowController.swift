@@ -207,7 +207,7 @@ final class IslandWindowController {
             .store(in: &cancellables)
         appState.startFailedWhileRunning
             .receive(on: RunLoop.main)
-            .sink { [weak self] in self?.flash($0) }
+            .sink { [weak self] in self?.flash($0, keepAwake: false) } // an error: always shown
             .store(in: &cancellables)
 
         // Glances (feature 002): cluster, expanded sections, toasts.
@@ -280,8 +280,9 @@ final class IslandWindowController {
 
     // MARK: - Toasts
 
-    /// - Parameter keepAwake: a keep-awake message, suppressed while the
-    ///   island doesn't show keep-awake content.
+    /// - Parameter keepAwake: an informational keep-awake message, hidden
+    ///   while the island doesn't show keep-awake content. Errors pass
+    ///   `false` so they always show (FR-003b).
     func flash(_ text: String, for seconds: TimeInterval = 2.4, keepAwake: Bool = true) {
         if keepAwake, !settings.islandShowsKeepAwake { return }
         show(.text(text), for: seconds)
@@ -335,7 +336,7 @@ final class IslandWindowController {
                 flash(endMessage(for: ended), for: 2.2)
             }
         case .error:
-            flash(String(localized: "Couldn’t keep the Mac awake"))
+            flash(String(localized: "Couldn’t keep the Mac awake"), keepAwake: false) // an error: always shown
         }
         updateVisibility()
     }

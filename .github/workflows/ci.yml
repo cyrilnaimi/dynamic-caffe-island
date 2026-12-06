@@ -52,6 +52,7 @@ jobs:
             -scheme DynamicCaffeIsland \
             -configuration Debug \
             -derivedDataPath build/dd \
+            SWIFT_EMIT_LOC_STRINGS=YES \
             CODE_SIGNING_ALLOWED=NO
 
       - name: Localization lint

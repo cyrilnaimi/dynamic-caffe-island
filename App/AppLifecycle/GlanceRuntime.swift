@@ -1,3 +1,4 @@
+import AppKit
 import BuiltInProfiles
 import Combine
 import Foundation
@@ -43,7 +44,11 @@ final class GlanceSettingsSnapshot: @unchecked Sendable {
 /// Settings: on/off (FR-001, FR-004), refresh interval (FR-005), and the
 /// safety switch-off (FR-015c).
 @MainActor
-final class GlanceRuntime {
+final class GlanceRuntime: ObservableObject {
+    /// Requirement row to highlight when Settings opens from a blocked
+    /// glance (FR-039); cleared by the Settings view after the pulse.
+    @Published var highlight: RequirementID?
+
     let usage = UsageRingsProfile()
     let inbox = GitHubInboxProfile()
     /// Reachability, for GitHub only (Usage makes no request of its own).
@@ -83,7 +88,7 @@ final class GlanceRuntime {
             activity: activity
         )
         usage.openSettings = { [weak self] in
-            Task { @MainActor in self?.openSettings() }
+            Task { @MainActor in self?.openSettings(for: .usage) }
         }
         await state.registerGlance(usage, enabled: settings.usageGlanceEnabled)
 
@@ -96,7 +101,7 @@ final class GlanceRuntime {
             network: network
         )
         inbox.openSettings = { [weak self] in
-            Task { @MainActor in self?.openSettings() }
+            Task { @MainActor in self?.openSettings(for: .github) }
         }
         // FR-021: only after the user confirmed using the GitHub CLI's sign-in.
         await state.registerGlance(inbox, enabled: settings.inboxGlanceEnabled && settings.confirmedUseOfGH)
@@ -157,6 +162,97 @@ final class GlanceRuntime {
         .debounce(for: .milliseconds(300), scheduler: RunLoop.main)
         .sink { [weak self] in self?.restart(UsageRingsProfile.id) }
         .store(in: &cancellables)
+    }
+
+    // MARK: Requirements (US4)
+
+    /// Read-only probes for a glance's requirement rows (FR-037, FR-038).
+    func probes(for id: CaffeCommand.GlanceID) -> [RequirementProbe] {
+        switch id {
+        case .usage: return UsageRequirements.probes(client: usage.makeClient())
+        case .github: return InboxRequirements.probes(gh: inbox.makeGH(), client: inbox.makeClient())
+        }
+    }
+
+    /// The glance's current block, if it is stopped on one.
+    func block(of id: CaffeCommand.GlanceID) -> GlanceBlock? {
+        let pid = id == .usage ? UsageRingsProfile.id : GitHubInboxProfile.id
+        guard let state = state.glanceStates[pid]?.glance else { return nil }
+        let phase = (state as? UsageRingsState)?.phase ?? (state as? InboxState)?.phase
+        if case let .blocked(b)? = phase { return b }
+        return nil
+    }
+
+    /// Opens Settings ▸ Glances, highlighting the row behind the glance's
+    /// current block (FR-039).
+    func openSettings(for id: CaffeCommand.GlanceID) {
+        if let b = block(of: id) {
+            highlight = id == .usage ? UsageRequirements.row(for: b) : InboxRequirements.row(for: b)
+        }
+        openSettings()
+    }
+
+    /// A requirements check passed: a glance stopped on a block resumes
+    /// automatically (FR-039).
+    func requirementsPassed(for id: CaffeCommand.GlanceID) {
+        guard block(of: id) != nil else { return }
+        switch id {
+        case .usage: usage.resumeAfterFix()
+        case .github: inbox.resumeAfterFix()
+        }
+    }
+
+    // MARK: Menus, URLs and Shortcuts (US3)
+
+    static let claudeUsagePage = URL(string: "https://claude.ai/settings/usage")!
+    static let githubNotificationsPage = URL(string: "https://github.com/notifications")!
+
+    func item(for id: CaffeCommand.GlanceID) -> IslandContentItem {
+        id == .usage ? IslandContentCatalog.claudeUsage : IslandContentCatalog.githubNotifications
+    }
+
+    /// Turns island content on or off from a menu, URL or Shortcut with the
+    /// same rules as Settings: GitHub asks for consent first (in Settings),
+    /// and at least one item always stays on. Returns whether it applied.
+    @discardableResult
+    func setContent(_ item: IslandContentItem, _ on: Bool) -> Bool {
+        if on, item.needsConsent(settings) {
+            openSettings()
+            return false
+        }
+        if !on, IslandContentCatalog.isLastOn(item, in: settings) {
+            notify(String(localized: "At least one item stays in the island"))
+            return false
+        }
+        item.setOn(settings, on)
+        return true
+    }
+
+    func refresh(_ id: CaffeCommand.GlanceID) {
+        switch id {
+        case .usage: usage.refreshNow()
+        case .github: inbox.refreshNow()
+        }
+    }
+
+    /// "Refresh Glances": every enabled glance (cooldowns still apply).
+    func refreshAll() {
+        if state.isGlanceEnabled(UsageRingsProfile.id) { refresh(.usage) }
+        if state.isGlanceEnabled(GitHubInboxProfile.id) { refresh(.github) }
+    }
+
+    func openWebPage(_ id: CaffeCommand.GlanceID) {
+        NSWorkspace.shared.open(id == .usage ? Self.claudeUsagePage : Self.githubNotificationsPage)
+    }
+
+    /// Latest Claude usage, for Shortcuts.
+    var usageSnapshot: UsageSnapshot? {
+        state.glanceStates[UsageRingsProfile.id]?.unwrap(as: UsageRingsState.self)?.snapshot?.displayed(at: Date())
+    }
+
+    /// Latest unread count, for Shortcuts.
+    var githubUnread: Int? {
+        state.glanceStates[GitHubInboxProfile.id]?.unwrap(as: InboxState.self)?.snapshot?.unreadTotal
     }
 
     /// Restart a running glance so it picks up new settings.

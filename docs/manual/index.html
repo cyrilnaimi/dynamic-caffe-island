@@ -109,6 +109,7 @@
       <li><a href="#spotlight">Spotlight, Siri &amp; Shortcuts</a></li>
       <li><a href="#keyboard">Keyboard, Terminal &amp; links</a></li>
       <li><a href="#menu">Menu bar</a></li>
+      <li><a href="#glances">Glances: Claude usage &amp; GitHub</a></li>
       <li><a href="#languages">Languages</a></li>
       <li><a href="#privacy">Privacy &amp; permissions</a></li>
       <li><a href="#faq">Troubleshooting</a></li>
@@ -122,6 +123,7 @@
       <li><a href="#spotlight">Spotlight, Siri et Raccourcis</a></li>
       <li><a href="#keyboard">Clavier, Terminal et liens</a></li>
       <li><a href="#menu">Barre des menus</a></li>
+      <li><a href="#glances">Aperçus : Claude et GitHub</a></li>
       <li><a href="#languages">Langues</a></li>
       <li><a href="#privacy">Confidentialité et autorisations</a></li>
       <li><a href="#faq">Dépannage</a></li>
@@ -300,6 +302,44 @@ caffe settings</code></pre>
     </ul>
   </section>
 
+  <section id="glances">
+    <h2 lang="en">Glances: Claude usage &amp; GitHub</h2><h2 lang="fr">Aperçus : utilisation de Claude et GitHub</h2>
+    <p lang="en">Glances are small, optional indicators that sit next to the keep-awake countdown without ever moving it. Both are <strong>off by default</strong>: turn them on in <strong>Settings › Glances › Show in the island</strong>, where you can also hide the keep-awake content (at least one item stays on; keep-awake still works from the menu bar, <kbd>⌃⌥C</kbd> and Shortcuts). Each glance lists its requirements with a status (✅ met, ⚠️ needs action, ❌ blocking, ⏳ waiting) and a one-click fix, and can’t be switched on while a row is ❌.</p>
+    <p lang="fr">Les aperçus sont de petits indicateurs facultatifs, à côté du compte à rebours de maintien en éveil, sans jamais le déplacer. Ils sont <strong>désactivés par défaut</strong> : activez-les dans <strong>Réglages › Aperçus › Afficher dans l’île</strong>, où vous pouvez aussi masquer le maintien en éveil (au moins un élément reste activé ; le maintien en éveil fonctionne toujours depuis la barre des menus, <kbd>⌃⌥C</kbd> et Raccourcis). Chaque aperçu liste ses prérequis avec un état (✅ rempli, ⚠️ action requise, ❌ bloquant, ⏳ en attente) et une correction en un clic, et ne peut pas être activé tant qu’une ligne est ❌.</p>
+    <figure>
+      <div class="shot"><img lang="en" src="img/en-glances.png" width="324" alt="Island with the keep-awake cup, Claude usage rings at 34 % and the GitHub mark"><img lang="fr" src="img/fr-glances.png" width="324" alt="Île avec la tasse, les anneaux d’utilisation de Claude et le logo GitHub"></div>
+      <figcaption lang="en">Next to the notch: the fullest Claude ring’s percentage and the unread GitHub count.</figcaption>
+      <figcaption lang="fr">À côté de l’encoche : le pourcentage de l’anneau Claude le plus rempli et le nombre de notifications GitHub non lues.</figcaption>
+    </figure>
+    <figure>
+      <div class="shot"><img lang="en" src="img/en-glances-expanded.png" width="533" alt="Expanded island with keep-awake controls, Claude usage rings with reset times, and GitHub notifications"><img lang="fr" src="img/fr-glances-expanded.png" width="533" alt="Île déployée avec le maintien en éveil, les anneaux Claude et leurs réinitialisations, et les notifications GitHub"></div>
+      <figcaption lang="en">Hover for the details: each ring with its reset time, and the GitHub report by type.</figcaption>
+      <figcaption lang="fr">Survolez pour le détail : chaque anneau avec sa réinitialisation, et le rapport GitHub par type.</figcaption>
+    </figure>
+    <figure>
+      <div class="shot"><img lang="en" src="img/en-glances-only.png" width="202" alt="Island showing only the Claude rings and the GitHub mark"><img lang="fr" src="img/fr-glances-only.png" width="202" alt="Île n’affichant que les anneaux Claude et le logo GitHub"></div>
+      <figcaption lang="en">With keep-awake hidden from the island: glances only, one per side.</figcaption>
+      <figcaption lang="fr">Maintien en éveil masqué dans l’île : les aperçus seuls, un de chaque côté.</figcaption>
+    </figure>
+    <figure>
+      <div class="shot plain"><img lang="en" src="img/en-settings-glances.png" width="420" alt="Settings, Glances tab: what to show in the island and the Claude usage requirement checks, all met"><img lang="fr" src="img/fr-settings-glances.png" width="420" alt="Réglages, onglet Aperçus : contenu de l’île et vérification des prérequis de Claude, tous remplis"></div>
+      <figcaption lang="en">Settings › Glances: choose what the island shows, and check each glance’s requirements.</figcaption>
+      <figcaption lang="fr">Réglages › Aperçus : choisissez le contenu de l’île et vérifiez les prérequis de chaque aperçu.</figcaption>
+    </figure>
+    <ul lang="en">
+      <li><strong>Claude usage</strong> (needs Claude Code, signed in with a subscription): activity rings for the current session, the week (all models) and the model-specific week when your plan has one, plus the fullest percentage. Hover for the exact values and reset times. A short message appears the first time a ring passes 80 % or 100 % in a period. Every 15 minutes the app runs your Claude Code’s own <code>/usage</code> report: it spends no tokens and changes no Claude Code setting.</li>
+      <li><strong>GitHub notifications</strong> (needs the <a href="https://cli.github.com">GitHub CLI</a>, signed in with <code>gh auth login</code>): the GitHub mark and your unread count, with a dot when something needs you (review request, mention, assignment). Hover for the counts by type: pull requests, issues, checks / actions, discussions, releases, other. New notifications show a 3-second message. Turning it on asks for your consent to use the GitHub CLI’s sign-in.</li>
+      <li>Refreshes pause while the Mac sleeps, the screen is locked or there’s no network, and happen half as often in Low Power Mode. Choose 5, 10, 15 or 30 minutes per glance; ⟳ refreshes now (at most once a minute).</li>
+      <li>Links: <code>caffe://usage</code>, <code>caffe://github</code>, add <code>/refresh</code>, <code>/on</code>, <code>/off</code> or <code>/open</code>; <code>caffe://settings/usage</code>, <code>caffe://settings/github</code>. Shortcuts: <em>Get Claude Usage</em>, <em>Get Unread GitHub Notifications</em>, <em>Show or Hide a Glance</em>, <em>Refresh a Glance</em>.</li>
+    </ul>
+    <ul lang="fr">
+      <li><strong>Utilisation de Claude</strong> (nécessite Claude Code, connecté avec un abonnement) : des anneaux d’activité pour la session en cours, la semaine (tous modèles) et la semaine propre à un modèle quand votre forfait en a une, avec le pourcentage le plus élevé. Survolez pour les valeurs exactes et les heures de réinitialisation. Un court message apparaît la première fois qu’un anneau dépasse 80 % ou 100 % dans une période. Toutes les 15 minutes, l’app lance le rapport <code>/usage</code> de votre Claude Code : il ne consomme aucun jeton et ne modifie aucun réglage de Claude Code.</li>
+      <li><strong>Notifications GitHub</strong> (nécessite le <a href="https://cli.github.com">GitHub CLI</a>, connecté avec <code>gh auth login</code>) : le logo GitHub et votre nombre de notifications non lues, avec un point quand quelque chose vous concerne (demande de revue, mention, assignation). Survolez pour le détail par type : pull requests, tickets, vérifications / actions, discussions, versions, autres. Les nouvelles notifications affichent un message de 3 secondes. L’activation demande votre accord pour utiliser la connexion du GitHub CLI.</li>
+      <li>Les actualisations s’arrêtent quand le Mac dort, que l’écran est verrouillé ou sans réseau, et sont deux fois moins fréquentes en mode Économie d’énergie. Choisissez 5, 10, 15 ou 30 minutes par aperçu ; ⟳ actualise tout de suite (au plus une fois par minute).</li>
+      <li>Liens : <code>caffe://usage</code>, <code>caffe://github</code>, avec <code>/refresh</code>, <code>/on</code>, <code>/off</code> ou <code>/open</code> ; <code>caffe://settings/usage</code>, <code>caffe://settings/github</code>. Raccourcis : <em>Obtenir l’utilisation de Claude</em>, <em>Obtenir les notifications GitHub non lues</em>, <em>Afficher ou masquer un aperçu</em>, <em>Actualiser un aperçu</em>.</li>
+    </ul>
+  </section>
+
   <section id="languages">
     <h2 lang="en">Languages</h2><h2 lang="fr">Langues</h2>
     <p lang="en">The app is available in English and French and follows your Mac’s language. To use a different language just for this app: <strong>System Settings › General › Language &amp; Region › Applications</strong>. Want to add your language? See <a href="../LOCALIZATION.md">the localization guide</a>.</p>
@@ -309,13 +349,17 @@ caffe settings</code></pre>
   <section id="privacy">
     <h2 lang="en">Privacy &amp; permissions</h2><h2 lang="fr">Confidentialité et autorisations</h2>
     <ul lang="en">
-      <li><strong>No network access, no analytics, no account.</strong> Nothing leaves your Mac.</li>
+      <li><strong>No network access unless you turn on a glance, no analytics, no account.</strong> With the glances off, nothing leaves your Mac.</li>
+      <li><strong>Claude usage glance</strong>: the app runs your installed Claude Code’s <code>/usage</code> report; Claude Code contacts Anthropic to produce it. The app reads no credentials, contacts nothing itself and keeps only the percentages and reset times.</li>
+      <li><strong>GitHub glance</strong>: the app asks the GitHub CLI for its token at each refresh (never stored) and reads unread notification counts from <code>api.github.com</code>. It never shows or keeps titles, repositories or people, and never marks anything as read.</li>
       <li><strong>No special permissions</strong> — no Accessibility, no Screen Recording. The island only follows the pointer position to know when to open.</li>
       <li>Keeping awake uses the same system mechanism as Apple’s <code>caffeinate</code>. You can verify it in Terminal with <code>pmset -g assertions</code>.</li>
       <li>Other apps and links can send <code>caffe://</code> commands (that’s what makes automation work). Every start is announced in the island, timed commands are capped at 24 hours, and <strong>Stop</strong> or quitting always ends it.</li>
     </ul>
     <ul lang="fr">
-      <li><strong>Aucun accès réseau, aucune statistique, aucun compte.</strong> Rien ne quitte votre Mac.</li>
+      <li><strong>Aucun accès réseau tant que vous n’activez pas d’aperçu, aucune statistique, aucun compte.</strong> Aperçus désactivés, rien ne quitte votre Mac.</li>
+      <li><strong>Aperçu Utilisation de Claude</strong> : l’app lance le rapport <code>/usage</code> de votre Claude Code installé ; Claude Code contacte Anthropic pour le produire. L’app ne lit aucun identifiant, ne contacte rien elle-même et ne garde que les pourcentages et heures de réinitialisation.</li>
+      <li><strong>Aperçu GitHub</strong> : l’app demande au GitHub CLI son jeton à chaque actualisation (jamais conservé) et lit le nombre de notifications non lues sur <code>api.github.com</code>. Elle n’affiche ni ne garde jamais de titres, dépôts ou personnes, et ne marque jamais rien comme lu.</li>
       <li><strong>Aucune autorisation particulière</strong> : ni Accessibilité, ni Enregistrement de l’écran. L’île suit seulement la position du pointeur pour savoir quand s’ouvrir.</li>
       <li>Le maintien en éveil utilise le même mécanisme système que <code>caffeinate</code> d’Apple. Vérifiez-le dans le Terminal avec <code>pmset -g assertions</code>.</li>
       <li>D’autres apps et des liens peuvent envoyer des commandes <code>caffe://</code> (c’est ce qui permet l’automatisation). Chaque démarrage est annoncé dans l’île, les commandes minutées sont plafonnées à 24 heures, et <strong>Arrêter</strong> ou quitter l’app y met toujours fin.</li>

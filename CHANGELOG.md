@@ -6,6 +6,30 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+### Added
+
+- **Glances**: optional indicators next to the keep-awake countdown, off
+  by default.
+  - **Claude usage** as activity rings (session, week, model-specific week),
+    read from the installed Claude Code's own `/usage` report: 0 tokens, no
+    settings changed, two rings when the plan has no model-specific limit.
+    One-time warnings at 80 % and 100 %; turns itself off if a report ever
+    starts a model turn.
+  - **GitHub notifications** through the GitHub CLI sign-in: unread count,
+    report by type with a "need you" count, arrival toast; conditional
+    requests every 15 minutes, GitHub's poll interval and rate limits
+    honoured, nothing stored or marked as read.
+  - **Show in the island**: choose keep-awake, Claude usage and/or GitHub
+    (at least one stays on); hiding keep-awake keeps it working from the
+    menu bar, hotkey and Shortcuts.
+  - Requirement checks in Settings ▸ Glances with one-click fixes; blocked
+    glances link to the failing row and resume once it passes.
+  - `caffe://usage…` / `caffe://github…` URLs, a "Show in Island" menu, and
+    Shortcuts: Get Claude Usage, Get Unread GitHub Notifications, Show or
+    Hide a Glance, Refresh a Glance.
+  - Refreshes pause while the Mac sleeps, the screen is locked or offline,
+    and slow down in Low Power Mode.
+
 ## [0.1.0-alpha.1] — 2026-11-21
 
 First public alpha. Builds are ad-hoc signed: the first time, right-click

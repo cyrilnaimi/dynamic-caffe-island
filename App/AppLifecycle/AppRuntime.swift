@@ -137,7 +137,7 @@ final class AppRuntime {
     @discardableResult
     func keepAwake(whileProcess pid: Int32) -> CaffeinationSession? {
         guard CaffeineSessionManager.isProcessRunning(pid) else {
-            island.flash(String(localized: "That process has already finished"))
+            island.flash(String(localized: "That process has already finished"), keepAwake: false)
             return nil
         }
         return state.startCaffeine(duration: .whileProcess(pid: pid, name: Self.processName(pid)))
@@ -152,7 +152,7 @@ final class AppRuntime {
             ?? running.first { $0.localizedName?.caseInsensitiveCompare(app) == .orderedSame }
             ?? running.first { $0.activationPolicy == .regular && ($0.localizedName?.localizedCaseInsensitiveContains(app) ?? false) }
         guard let match else {
-            island.flash(String(localized: "\(app) isn’t running"))
+            island.flash(String(localized: "\(app) isn’t running"), keepAwake: false)
             return nil
         }
         return keepAwake(whileProcess: match.processIdentifier)
@@ -187,8 +187,23 @@ final class AppRuntime {
         case let .whileProcess(pid): keepAwake(whileProcess: pid)
         case let .whileApp(app): keepAwake(whileApp: app)
         case .settings: showSettings()
+        case let .glance(id, action): performGlance(id, action)
         }
     }
+
+    /// `caffe://usage…`, `caffe://github…` and `caffe://settings/<glance>`.
+    private func performGlance(_ id: CaffeCommand.GlanceID, _ action: CaffeCommand.GlanceAction) {
+        switch action {
+        case .show: island.peek()
+        case .refresh: glances.refresh(id)
+        case .enable: glances.setContent(glances.item(for: id), true)
+        case .disable: glances.setContent(glances.item(for: id), false)
+        case .open: glances.openWebPage(id)
+        case .settings: settingsWindow.show(tab: .glances)
+        }
+    }
+
+    func showGlanceSettings() { settingsWindow.show(tab: .glances) }
 
     /// `caffe://…` — grammar lives in `CaffeCommand.parse` (unit-tested).
     func handle(url: URL) {

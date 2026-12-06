@@ -7,3 +7,6 @@
 "Stop ${applicationName}" = "Stop ${applicationName}";
 "Let my Mac sleep with ${applicationName}" = "Let my Mac sleep with ${applicationName}";
 "Keep awake while an app runs with ${applicationName}" = "Keep awake while an app runs with ${applicationName}";
+"Claude usage in ${applicationName}" = "Claude usage in ${applicationName}";
+"Get my Claude usage with ${applicationName}" = "Get my Claude usage with ${applicationName}";
+"GitHub notifications in ${applicationName}" = "GitHub notifications in ${applicationName}";

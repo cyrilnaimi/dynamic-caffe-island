@@ -156,5 +156,22 @@ struct CaffeShortcuts: AppShortcutsProvider {
             shortTitle: "Let Mac Sleep",
             systemImageName: "moon.zzz.fill"
         )
+        AppShortcut(
+            intent: GetClaudeUsageIntent(),
+            phrases: [
+                "Claude usage in \(.applicationName)",
+                "Get my Claude usage with \(.applicationName)",
+            ],
+            shortTitle: "Claude Usage",
+            systemImageName: "circle.circle"
+        )
+        AppShortcut(
+            intent: GetGitHubUnreadIntent(),
+            phrases: [
+                "GitHub notifications in \(.applicationName)",
+            ],
+            shortTitle: "GitHub Unread",
+            systemImageName: "bell"
+        )
     }
 }

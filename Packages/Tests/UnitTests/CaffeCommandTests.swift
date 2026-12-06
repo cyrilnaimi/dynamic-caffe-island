@@ -82,4 +82,22 @@ final class CaffeCommandTests: XCTestCase {
         let target = CaffeCommand.nextOccurrence(hour: 9, minute: 30, after: now, calendar: cal)
         XCTAssertEqual(cal.component(.day, from: target), 11)
     }
+
+    // MARK: Glances (feature 002, T061)
+
+    func testGlanceURLs() {
+        XCTAssertEqual(cmd("caffe://usage"), .glance(.usage, .show))
+        XCTAssertEqual(cmd("caffe://claude/refresh"), .glance(.usage, .refresh))
+        XCTAssertEqual(cmd("caffe://usage/on"), .glance(.usage, .enable))
+        XCTAssertEqual(cmd("caffe://usage/off"), .glance(.usage, .disable))
+        XCTAssertEqual(cmd("caffe://usage/open"), .glance(.usage, .open))
+        XCTAssertEqual(cmd("caffe://github"), .glance(.github, .show))
+        XCTAssertEqual(cmd("caffe://github/refresh"), .glance(.github, .refresh))
+        XCTAssertEqual(cmd("caffe://github/open"), .glance(.github, .open))
+        XCTAssertEqual(cmd("caffe://settings/usage"), .glance(.usage, .settings))
+        XCTAssertEqual(cmd("caffe://settings/github"), .glance(.github, .settings))
+        XCTAssertEqual(cmd("caffe://settings"), .settings, "unchanged")
+        XCTAssertEqual(cmd("caffe://settings/battery"), .settings, "unknown section → plain settings")
+        XCTAssertNil(cmd("caffe://github/explode"))
+    }
 }

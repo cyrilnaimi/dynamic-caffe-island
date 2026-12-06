@@ -11,7 +11,8 @@ the String Catalogs in App/, and reports for every language:
   - format placeholders (%@, %lld, ${name}) that differ from the source
 
 Usage:
-  xcodebuild … build                       # any build of the app target
+  xcodebuild … SWIFT_EMIT_LOC_STRINGS=YES build   # setting on the command line so the
+                                                  # Swift packages' strings are extracted too
   python3 scripts/i18n-check.py [DERIVED_DATA_DIR]
 
 Exits non-zero when anything needs attention, so CI can gate on it.
@@ -63,8 +64,13 @@ def check_shortcuts():
 
 def extracted_keys():
     keys = {}
-    pattern = os.path.join(DERIVED, "Build", "Intermediates.noindex", "DynamicCaffeIsland.build", "*", "DynamicCaffeIsland.build", "Objects-normal", "*", "*.stringsdata")
-    files = glob.glob(pattern)
+    # The app target, plus the Swift packages whose views look their strings
+    # up in the app's catalog (BuiltInProfiles: profiles and glances).
+    patterns = [
+        os.path.join(DERIVED, "Build", "Intermediates.noindex", "DynamicCaffeIsland.build", "*", "DynamicCaffeIsland.build", "Objects-normal", "*", "*.stringsdata"),
+        os.path.join(DERIVED, "Build", "Intermediates.noindex", "DynamicCaffeIslandPackages.build", "*", "BuiltInProfiles.build", "Objects-normal", "*", "*.stringsdata"),
+    ]
+    files = [f for p in patterns for f in glob.glob(p)]
     if not files:
         sys.exit(f"no .stringsdata under {DERIVED} — build the app first (SWIFT_EMIT_LOC_STRINGS=YES)")
     for f in files:

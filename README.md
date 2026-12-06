@@ -27,12 +27,26 @@
 - **Settings** (<kbd>⌘,</kbd>): notch or floating pill, hide when idle, which
   display, hide over full-screen apps, hide the menu bar item, open at login,
   battery guard.
+- **Glances (optional, off by default)** next to the keep-awake countdown:
+  - **Claude usage** as activity rings: session, week (all models) and the
+    model-specific week when your plan has one, with reset times and a
+    one-time warning at 80 % and 100 %. Read from your installed Claude Code's
+    own `/usage` report (no tokens spent, no Claude settings changed).
+  - **GitHub notifications**: the GitHub mark and your unread count, a report
+    by type (pull requests, issues, checks, discussions, releases) with a
+    "need you" count, and a short toast when new ones arrive. Uses your
+    [GitHub CLI](https://cli.github.com) sign-in; read-only.
+  - Choose what the island shows (keep-awake, Claude usage, GitHub) in
+    Settings ▸ Glances; each glance checks its requirements there.
 - **Spotlight, Siri & Shortcuts** actions: *Keep Mac Awake*, *…for Minutes*,
-  *…Until*, *…While App Runs*, *Let Mac Sleep*.
+  *…Until*, *…While App Runs*, *Let Mac Sleep*, *Get Claude Usage*,
+  *Get Unread GitHub Notifications*, *Show or Hide a Glance*, *Refresh a Glance*.
 - **Automation**: global hotkey <kbd>⌃⌥C</kbd>, `caffe://` URLs, and a tiny
   `caffe` CLI.
-- **Tiny footprint**: under 1 % CPU, ~15 MB RAM, no network, no special
-  permissions. Uses the same power-assertion mechanism as `caffeinate`.
+- **Tiny footprint**: under 1 % CPU, ~15 MB RAM, no special permissions. Uses
+  the same power-assertion mechanism as `caffeinate`. **No network unless you
+  opt in**: the GitHub glance reads `api.github.com` every 15 minutes; the
+  Claude glance makes no request itself (Claude Code fetches its own usage).
 - English and French ([add your language](docs/LOCALIZATION.md)).
 
 📖 **[User manual](docs/manual/index.html)** (English / Français)
@@ -67,6 +81,11 @@ open -g "caffe://stop"
 | `caffe://while?pid=PID` · `caffe://while?app=NAME` | While a process / app runs |
 | `caffe://stop` · `caffe://toggle` | Stop · toggle the default duration |
 | `caffe://peek` · `caffe://pick` · `caffe://settings` | Open the island · the Until window · Settings |
+| `caffe://usage` · `caffe://github` | Open the island on a glance |
+| `caffe://usage/refresh` · `caffe://github/refresh` | Refresh a glance now |
+| `caffe://usage/on` · `…/off` · `caffe://github/on` · `…/off` | Show / hide a glance |
+| `caffe://usage/open` · `caffe://github/open` | Open the Claude usage page · GitHub notifications |
+| `caffe://settings/usage` · `caffe://settings/github` | Glance settings |
 
 ## Develop
 
@@ -83,4 +102,5 @@ and publishes a DMG + ZIP release. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-[MIT](./LICENSE)
+[MIT](./LICENSE). Bundled third-party material (Octicons, MIT) and trademark
+notes: [App/ACKNOWLEDGEMENTS.md](App/ACKNOWLEDGEMENTS.md).

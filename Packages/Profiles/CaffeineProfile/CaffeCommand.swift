@@ -15,6 +15,17 @@ public enum CaffeCommand: Equatable, Sendable {
     /// Keep awake while an app runs — a display name ("Xcode") or bundle id.
     case whileApp(String)
     case settings
+    /// A glance action (feature 002): show, refresh, on/off, open its web
+    /// page, or open its settings.
+    case glance(GlanceID, GlanceAction)
+
+    public enum GlanceID: String, Sendable, Equatable, CaseIterable {
+        case usage, github
+    }
+
+    public enum GlanceAction: String, Sendable, Equatable {
+        case show, refresh, enable, disable, open, settings
+    }
 
     public static let defaultMinutes = 30
 
@@ -25,6 +36,9 @@ public enum CaffeCommand: Equatable, Sendable {
     ///   caffe://stop  caffe://toggle  caffe://peek  caffe://pick  caffe://settings
     ///   caffe://while?pid=123      caffe://while/123
     ///   caffe://while?app=Xcode    caffe://while?app=com.apple.dt.Xcode
+    ///   caffe://usage[/refresh|/on|/off|/open]   (alias: caffe://claude…)
+    ///   caffe://github[/refresh|/on|/off|/open]
+    ///   caffe://settings/usage     caffe://settings/github
     public static func parse(_ url: URL) -> CaffeCommand? {
         guard url.scheme?.lowercased() == "caffe" else { return nil }
         let host = (url.host ?? "").lowercased()
@@ -39,7 +53,20 @@ public enum CaffeCommand: Equatable, Sendable {
         case "toggle": return .toggle
         case "peek", "open": return .peek
         case "pick", "picker": return .pickTime
-        case "settings", "preferences", "prefs": return .settings
+        case "settings", "preferences", "prefs":
+            if let id = firstPath.flatMap(glanceID) { return .glance(id, .settings) }
+            return .settings
+        case "usage", "claude", "github":
+            guard let id = glanceID(host) else { return nil }
+            switch firstPath?.lowercased() {
+            case nil, "", "show": return .glance(id, .show)
+            case "refresh": return .glance(id, .refresh)
+            case "on", "enable": return .glance(id, .enable)
+            case "off", "disable": return .glance(id, .disable)
+            case "open": return .glance(id, .open)
+            case "settings": return .glance(id, .settings)
+            default: return nil
+            }
         case "while":
             if let app = query("app", "bundle")?.trimmingCharacters(in: .whitespaces), !app.isEmpty {
                 return .whileApp(app)
@@ -62,6 +89,14 @@ public enum CaffeCommand: Equatable, Sendable {
         default:
             if let minutes = Int(host), (1...1440).contains(minutes) { return .start(minutes: minutes) }
             return nil
+        }
+    }
+
+    private static func glanceID(_ text: String) -> GlanceID? {
+        switch text.lowercased() {
+        case "usage", "claude": return .usage
+        case "github", "gh": return .github
+        default: return nil
         }
     }
 

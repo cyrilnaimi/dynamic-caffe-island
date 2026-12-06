@@ -41,6 +41,26 @@ enum DockMenu {
         menu.addItem(whileApp)
 
         menu.addItem(.separator())
+
+        // What the island shows (FR-003b, T066).
+        let content = NSMenu()
+        content.autoenablesItems = false
+        let settings = runtime.settings
+        for entry in IslandContentCatalog.items {
+            let on = entry.isOn(settings)
+            let item = ActionItem(entry.menuTitle) { runtime.glances.setContent(entry, !on) }
+            item.state = on ? .on : .off
+            item.isEnabled = !IslandContentCatalog.isLastOn(entry, in: settings)
+            content.addItem(item)
+        }
+        content.addItem(.separator())
+        content.addItem(ActionItem(String(localized: "Refresh Glances")) { runtime.glances.refreshAll() })
+        content.addItem(ActionItem(String(localized: "Glance Settings…")) { runtime.showGlanceSettings() })
+        let contentItem = NSMenuItem(title: String(localized: "Show in Island"), action: nil, keyEquivalent: "")
+        contentItem.submenu = content
+        menu.addItem(contentItem)
+
+        menu.addItem(.separator())
         menu.addItem(ActionItem(String(localized: "Settings…")) { runtime.showSettings() })
         return menu
     }
