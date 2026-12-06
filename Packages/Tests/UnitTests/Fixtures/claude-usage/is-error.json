@@ -1,0 +1,21 @@
+{
+  "type": "result",
+  "subtype": "error",
+  "is_error": true,
+  "duration_ms": 388,
+  "duration_api_ms": 0,
+  "num_turns": 0,
+  "result": "Error: something failed",
+  "stop_reason": null,
+  "session_id": "00000000-0000-0000-0000-000000000000",
+  "total_cost_usd": 0,
+  "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "modelUsage": {},
+  "permission_denials": [],
+  "local_command": "usage",
+  "uuid": "00000000-0000-0000-0000-000000000001",
+  "credential_expires_at": "2099-01-01T00:00:00.000Z"
+}

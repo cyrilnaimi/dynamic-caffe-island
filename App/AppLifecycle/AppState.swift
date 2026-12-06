@@ -21,6 +21,12 @@ public final class AppState: ObservableObject {
     @Published public private(set) var sleepState: SleepCountdownState = .idle(.none)
     @Published public private(set) var slotState: SlotState = .empty
 
+    /// Latest state of each enabled glance profile (feature 002).
+    @Published public private(set) var glanceStates: [ProfileID: AnyProfileState] = [:]
+
+    /// A glance asked for a one-shot toast: (profile, state, isAlert).
+    public let glanceToasts = PassthroughSubject<(ProfileID, AnyProfileState, Bool), Never>()
+
     /// A start failed while another session kept running. That session's
     /// state (and its Stop) stays as it is; the UI explains the failure
     /// with this message instead.
@@ -37,6 +43,13 @@ public final class AppState: ObservableObject {
     private var caffeineTask: Task<Void, Never>?
     private var sleepTask: Task<Void, Never>?
     private var bootstrapped = false
+
+    // Glances, in registration order (= cluster order, GA-2).
+    private var glanceOrder: [ProfileID] = []
+    private var glanceProfiles: [ProfileID: any Profile] = [:]
+    private var glanceSources: [ProfileID: AnyEventSource] = [:]
+    private var glanceTasks: [ProfileID: Task<Void, Never>] = [:]
+    private var shownToastIDs: [ProfileID: UUID] = [:]
     private let logger = Logger(subsystem: "ch.dynamic-caffe-island.app", category: "state")
 
     public init() {
@@ -116,10 +129,105 @@ public final class AppState: ObservableObject {
             isEnabled: true,
             tiebreakArrival: arrivalCounter
         )
-        let events = [caffeineSnapshot, sleepSnapshot]
+        let glanceSnapshots: [Arbitrator.ProfileStateSnapshot] = glanceOrder.compactMap { id in
+            guard let profile = glanceProfiles[id] else { return nil }
+            let state = glanceStates[id] ?? .empty
+            let glance = state.glance
+            return Arbitrator.ProfileStateSnapshot(
+                profileID: id,
+                state: glance?.isVisibleCompact == true ? state : .empty,
+                priority: ProfilePriority(tier: 0),
+                capabilities: type(of: profile).capabilities,
+                isEnabled: glanceTasks[id] != nil,
+                tiebreakArrival: arrivalCounter,
+                isNoteworthy: glance?.isNoteworthy ?? false
+            )
+        }
+        let events = [caffeineSnapshot, sleepSnapshot] + glanceSnapshots
         let prefs = Arbitrator.Preferences(secondarySlotProfileID: nil)     // T050 will set this
         slotState = arbitrator.tick(events: events, preferences: prefs)
     }
+
+    // MARK: - Glances (feature 002)
+
+    /// Registers a glance profile (once) and starts it if `enabled`.
+    public func registerGlance(_ profile: some Profile, enabled: Bool) async {
+        let id = type(of: profile).id
+        guard glanceProfiles[id] == nil else { return }
+        do {
+            try await ProfileRegistry.shared.register(instance: profile)
+        } catch {
+            logger.error("glance registration failed: \(error.localizedDescription, privacy: .public)")
+            return
+        }
+        glanceOrder.append(id)
+        glanceProfiles[id] = profile
+        await setGlanceEnabled(id, enabled)
+    }
+
+    /// FR-004: turning a glance off stops its source (timers, helper
+    /// processes, requests) before this returns, and removes its indicator.
+    public func setGlanceEnabled(_ id: ProfileID, _ enabled: Bool) async {
+        guard let profile = glanceProfiles[id] else { return }
+        await ProfileRegistry.shared.setEnabled(id, enabled)
+        if enabled {
+            guard glanceTasks[id] == nil else { return }
+            let source = profile.makeEventSource().erased()
+            glanceSources[id] = source
+            glanceTasks[id] = Task { [weak self] in
+                for await anyState in source.stream() {
+                    guard let self, !Task.isCancelled else { return }
+                    await MainActor.run { self.glanceUpdated(id, anyState) }
+                }
+            }
+        } else {
+            glanceTasks[id]?.cancel()
+            glanceTasks[id] = nil
+            glanceSources[id]?.tearDown()
+            glanceSources[id] = nil
+            glanceStates[id] = nil
+            shownToastIDs[id] = nil
+        }
+        recomputeSlotState()
+    }
+
+    public func isGlanceEnabled(_ id: ProfileID) -> Bool { glanceTasks[id] != nil }
+
+    public func glanceProfile(_ id: ProfileID) -> (any Profile)? { glanceProfiles[id] }
+
+    private func glanceUpdated(_ id: ProfileID, _ state: AnyProfileState) {
+        guard glanceTasks[id] != nil else { return } // disabled meanwhile
+        glanceStates[id] = state
+        if let request = state.glance?.pendingToast, shownToastIDs[id] != request.id {
+            shownToastIDs[id] = request.id
+            glanceToasts.send((id, state, request.isAlert))
+        }
+        recomputeSlotState()
+    }
+
+    public func glanceView(id: ProfileID, state: AnyProfileState) -> AnyView? {
+        glanceProfiles[id]?.makeGlanceView(state: state)
+    }
+
+    public func glanceExpandedView(id: ProfileID) -> AnyView? {
+        guard let profile = glanceProfiles[id], glanceTasks[id] != nil else { return nil }
+        return profile.makeGlanceExpandedView(state: glanceStates[id] ?? .empty)
+    }
+
+    public func glanceToastView(id: ProfileID, state: AnyProfileState) -> AnyView? {
+        glanceProfiles[id]?.makeGlanceToastView(state: state)
+    }
+
+    /// The island expanded on hover: glances may refresh (Usage: at most
+    /// every 5 min, FR-005). Glances map this to their primary interaction.
+    public func islandDidExpand() {
+        for id in enabledGlanceIDs {
+            glanceProfiles[id]?.performPrimaryInteraction(from: glanceStates[id] ?? .empty)
+        }
+    }
+
+    /// Enabled glances in cluster order, for the expanded panel.
+    public var enabledGlanceIDs: [ProfileID] { glanceOrder.filter { glanceTasks[$0] != nil } }
 
     // MARK: - Commands (menu → profile)
 

@@ -46,6 +46,7 @@ public actor ProfileRegistry {
             logger.error("duplicate registration attempt for \(id.raw, privacy: .public)")
             throw RegistrationError.duplicate(id)
         }
+        try Self.validateGlance(type.capabilities, id: id)
         let bundle = ProfileBundle(
             id: id,
             version: SemanticVersion(1, 0, 0),
@@ -55,6 +56,14 @@ public actor ProfileRegistry {
         )
         entries[id] = Entry(bundle: bundle, instance: instance, isEnabled: true)
         logger.info("registered \(id.raw, privacy: .public) (built-in)")
+    }
+
+    /// GL-2 (glance-contract §1): glance profiles never take a slot, so a
+    /// half-pill renderer on one is a contract error.
+    private static func validateGlance(_ capabilities: ProfileCapabilities, id: ProfileID) throws {
+        if capabilities.contains(.glance), capabilities.contains(.halfPillRenderer) {
+            throw RegistrationError.invalidGlanceCapabilities(id)
+        }
     }
 
     public func register(bundle: ProfileBundle) throws {
@@ -67,6 +76,7 @@ public actor ProfileRegistry {
         guard let type = bundle.principalType else {
             throw RegistrationError.bundleInvalid(URL(fileURLWithPath: "/"), reason: "no principalType")
         }
+        try Self.validateGlance(type.capabilities, id: bundle.id)
         let instance = type.init()
         entries[bundle.id] = Entry(bundle: bundle, instance: instance, isEnabled: true)
         logger.info("registered \(bundle.id.raw, privacy: .public) (\(String(describing: bundle.origin)))")

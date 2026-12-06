@@ -13,6 +13,9 @@ public enum Arbitrator {
         public let capabilities: ProfileCapabilities
         public let isEnabled: Bool
         public let tiebreakArrival: UInt64
+        /// Glance profiles only: worth showing while the island hides when
+        /// idle (FR-003a). Ignored for slot profiles.
+        public let isNoteworthy: Bool
 
         public init(
             profileID: ProfileID,
@@ -20,7 +23,8 @@ public enum Arbitrator {
             priority: ProfilePriority,
             capabilities: ProfileCapabilities,
             isEnabled: Bool,
-            tiebreakArrival: UInt64
+            tiebreakArrival: UInt64,
+            isNoteworthy: Bool = false
         ) {
             self.profileID = profileID
             self.state = state
@@ -28,7 +32,10 @@ public enum Arbitrator {
             self.capabilities = capabilities
             self.isEnabled = isEnabled
             self.tiebreakArrival = tiebreakArrival
+            self.isNoteworthy = isNoteworthy
         }
+
+        var isGlance: Bool { capabilities.contains(.glance) }
 
         /// A profile is "active" iff it has a non-empty state.
         public var isActive: Bool {
@@ -51,10 +58,20 @@ public enum Arbitrator {
         preferences: Preferences,
         now: Date = Date()
     ) -> SlotState {
-        let byID = Dictionary(uniqueKeysWithValues: events.map { ($0.profileID, $0) })
+        // GA-1: glance profiles never compete for the primary or secondary
+        // slot. With no glance in `events`, everything below is exactly the
+        // pre-glance behaviour.
+        let glanceEvents = events.filter(\.isGlance)
+        let slotEvents = events.filter { !$0.isGlance }
+        let glances = glanceEvents
+            .filter(\.isActive)
+            .prefix(SlotState.maxGlances)
+            .map { GlanceOccupancy(profileID: $0.profileID, state: $0.state, isNoteworthy: $0.isNoteworthy) }
+
+        let byID = Dictionary(uniqueKeysWithValues: slotEvents.map { ($0.profileID, $0) })
 
         // Primary: highest-priority profile with non-idle state.
-        let primaryCandidate = events
+        let primaryCandidate = slotEvents
             .filter(\.isActive)
             .max { a, b in
                 // ProfilePriority.< defined such that lhs < rhs means lhs is *lower* priority.
@@ -76,6 +93,16 @@ public enum Arbitrator {
         let p = primaryCandidate
         let s = secondaryCandidate
 
+        var slots = arbitrateSlots(primary: p, secondary: s, now: now)
+        slots.glances = Array(glances)
+        return slots
+    }
+
+    private static func arbitrateSlots(
+        primary p: ProfileStateSnapshot?,
+        secondary s: ProfileStateSnapshot?,
+        now: Date
+    ) -> SlotState {
         switch (p, s) {
         case (nil, nil):
             return .empty
@@ -152,8 +179,9 @@ public final class ArbitratorSession: @unchecked Sendable {
            let lastPrimaryID = lastOutput.primary.profileID,
            desired.primary.profileID != lastPrimaryID
         {
-            // Keep last primary; allow secondary to update.
-            return SlotState(primary: lastOutput.primary, secondary: desired.secondary)
+            // Keep last primary; allow secondary and glances to update
+            // (GA-3: glance changes never touch the primary's window).
+            return SlotState(primary: lastOutput.primary, secondary: desired.secondary, glances: desired.glances)
         }
 
         // A-2 satisfied (or first render): adopt desired.

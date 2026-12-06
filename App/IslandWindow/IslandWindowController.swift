@@ -1,8 +1,26 @@
 import AppKit
 import BuiltInProfiles
 import Combine
+import IslandCore
 import OSLog
+import ProfileKit
 import SwiftUI
+
+/// What a toast shows: the island's own text, or a glance's toast body
+/// (feature 002, data-model §4).
+enum ToastContent: Equatable {
+    case text(String)
+    case glance(ProfileID, AnyProfileState, isAlert: Bool)
+
+    /// Shown over full-screen apps under "alerts only" (GA-4). The island's
+    /// own toasts always were.
+    var isAlert: Bool {
+        switch self {
+        case .text: return true
+        case let .glance(_, _, isAlert): return isAlert
+        }
+    }
+}
 
 /// UI-only state for one island: hover, transient toast, style, and the
 /// geometry of the display it is anchored to.
@@ -13,7 +31,7 @@ final class IslandUIModel: ObservableObject {
     enum Shape: Equatable { case notch, pill }
 
     @Published var hovering = false
-    @Published var toast: String?
+    @Published var toast: ToastContent?
     @Published var hasNotch = false
     /// Height of the menu bar / hardware notch on the anchored display.
     @Published var barHeight: CGFloat = 24
@@ -22,6 +40,10 @@ final class IslandUIModel: ObservableObject {
     @Published var shape: Shape = .notch
     /// "Hidden when idle": draw nothing until a session, toast or hover.
     @Published var hideWhenIdle = false
+    /// Glance cluster (feature 002), from the arbitrator, ≤ 2 entries.
+    @Published var glances: [GlanceOccupancy] = []
+    /// Enabled glances, for the expanded panel's sections.
+    @Published var expandedGlanceIDs: [ProfileID] = []
 
     /// Width of the concave "ears" that blend the notch into the top edge.
     static let notchEar: CGFloat = 8
@@ -29,7 +51,8 @@ final class IslandUIModel: ObservableObject {
     static let pillHeight: CGFloat = 30
     /// Gap between the menu bar and the floating pill.
     static let pillGap: CGFloat = 6
-    static let canvas = CGSize(width: 540, height: 230)
+    /// Tall enough for the expanded panel plus two glance sections.
+    static let canvas = CGSize(width: 540, height: 500)
 
     var ear: CGFloat { shape == .notch ? Self.notchEar : 0 }
     /// Distance from the top of the screen to the top of the body.
@@ -44,22 +67,63 @@ final class IslandUIModel: ObservableObject {
         if toast != nil { return .toast }
         switch caffeine {
         case .active, .expiring: return .live
-        case .inactive, .error: return hideWhenIdle ? .hidden : .idle
+        case .inactive, .error:
+            // FR-003a: while hidden-when-idle, only a noteworthy glance
+            // (≥ 80 % ring, GitHub "need you") brings the island back.
+            return hideWhenIdle && !glances.contains(where: \.isNoteworthy) ? .hidden : .idle
         }
+    }
+
+    // MARK: Glances
+
+    /// Glances drawn in the strip for `mode` (FR-003, FR-003a).
+    func visibleGlances(for mode: Mode) -> [GlanceOccupancy] {
+        switch mode {
+        case .idle, .hidden: return hideWhenIdle ? glances.filter(\.isNoteworthy) : glances
+        case .live, .toast, .expanded: return glances
+        }
+    }
+
+    /// Room for the cluster inside one wing (content padding excluded).
+    private func wingRoom(for mode: Mode) -> CGFloat {
+        let half = (Self.canvas.width - 2 * Self.notchEar - stripGap) / 2 - 16
+        return mode == .live ? half - 21 : half // cup + spacing in the live strip
+    }
+
+    func compressUsage(for mode: Mode) -> Bool {
+        let g = visibleGlances(for: mode)
+        return GlanceCluster.width(of: g, compressUsage: false) > wingRoom(for: mode)
+    }
+
+    func clusterWidth(for mode: Mode) -> CGFloat {
+        let g = visibleGlances(for: mode)
+        return GlanceCluster.width(of: g, compressUsage: compressUsage(for: mode))
+    }
+
+    var expandedGlanceHeight: CGFloat {
+        expandedGlanceIDs.reduce(0) { $0 + GlanceCluster.expandedHeight(of: $1) }
     }
 
     /// Size of the body (ears excluded).
     func bodySize(for mode: Mode) -> CGSize {
         let notchW = coversHardwareNotch ? notchWidth : 0
+        let cluster = clusterWidth(for: mode)
         switch mode {
         case .hidden, .idle:
-            return CGSize(width: coversHardwareNotch ? notchWidth : (shape == .pill ? 150 : 170), height: stripHeight)
+            let base = coversHardwareNotch ? notchWidth : (shape == .pill ? 150 : 170)
+            guard cluster > 0 else { return CGSize(width: base, height: stripHeight) }
+            // Notched idle: the cluster gets symmetric wings; otherwise it
+            // joins the cup and sleep countdown.
+            let width = coversHardwareNotch ? notchWidth + 2 * (cluster + 16) : base + cluster + 8
+            return CGSize(width: width, height: stripHeight)
         case .live:
-            return CGSize(width: coversHardwareNotch ? notchWidth + 2 * 78 : 250, height: stripHeight)
+            let extra: CGFloat = cluster > 0 ? cluster + 8 : 0
+            let width = coversHardwareNotch ? notchWidth + 2 * max(78, 13 + extra + 16) : 250 + extra
+            return CGSize(width: width, height: stripHeight)
         case .toast:
             return CGSize(width: max(340, notchW + 120), height: stripHeight + 50)
         case .expanded:
-            return CGSize(width: max(480, notchW + 160), height: stripHeight + 124)
+            return CGSize(width: max(480, notchW + 160), height: stripHeight + 124 + expandedGlanceHeight)
         }
     }
 
@@ -106,6 +170,7 @@ final class IslandWindowController {
     private var globalMonitor: Any?
     private var localMonitor: Any?
     private var toastWork: DispatchWorkItem?
+    private var pendingGlanceToast: ToastContent?
     private var followWork: DispatchWorkItem?
     private var fullScreenRecheck: DispatchWorkItem?
     private var lastSession: CaffeinationSession?
@@ -133,6 +198,30 @@ final class IslandWindowController {
         appState.startFailedWhileRunning
             .receive(on: RunLoop.main)
             .sink { [weak self] in self?.flash($0) }
+            .store(in: &cancellables)
+
+        // Glances (feature 002): cluster, expanded sections, toasts.
+        appState.$slotState
+            .map(\.glances)
+            .removeDuplicates()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] glances in
+                guard let self else { return }
+                for island in self.islands { island.ui.glances = glances }
+                self.updateVisibility()
+            }
+            .store(in: &cancellables)
+        appState.$glanceStates
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                guard let self else { return }
+                let ids = self.appState.enabledGlanceIDs
+                for island in self.islands where island.ui.expandedGlanceIDs != ids { island.ui.expandedGlanceIDs = ids }
+            }
+            .store(in: &cancellables)
+        appState.glanceToasts
+            .receive(on: RunLoop.main)
+            .sink { [weak self] id, state, isAlert in self?.flashGlance(id, state: state, isAlert: isAlert) }
             .store(in: &cancellables)
 
         // Any island setting: rebuild / restyle immediately, no relaunch.
@@ -175,13 +264,32 @@ final class IslandWindowController {
     // MARK: - Toasts
 
     func flash(_ text: String, for seconds: TimeInterval = 2.4) {
+        show(.text(text), for: seconds)
+    }
+
+    /// A glance's one-shot toast (arrival, threshold nudge), `dwell` 3 s.
+    /// GA-4: it never interrupts the island's own toast; it waits for it.
+    func flashGlance(_ id: ProfileID, state: AnyProfileState, isAlert: Bool) {
+        let content = ToastContent.glance(id, state, isAlert: isAlert)
+        if case .text = islands.first?.ui.toast {
+            pendingGlanceToast = content
+            return
+        }
+        show(content, for: 3.0)
+    }
+
+    private func show(_ content: ToastContent, for seconds: TimeInterval) {
         toastWork?.cancel()
-        for island in islands { island.ui.toast = text }
+        for island in islands { island.ui.toast = content }
         updateVisibility()
         let work = DispatchWorkItem { [weak self] in
             guard let self else { return }
             for island in self.islands { island.ui.toast = nil }
             self.updateVisibility()
+            if let next = self.pendingGlanceToast {
+                self.pendingGlanceToast = nil
+                self.show(next, for: 3.0)
+            }
         }
         toastWork = work
         DispatchQueue.main.asyncAfter(deadline: .now() + seconds, execute: work)
@@ -274,6 +382,8 @@ final class IslandWindowController {
         for screen in targets where !islands.contains(where: { $0.displayID == screen.displayID }) {
             let island = ScreenIsland(displayID: screen.displayID, appState: appState)
             if let toast = islands.first?.ui.toast { island.ui.toast = toast }
+            island.ui.glances = appState.slotState.glances
+            island.ui.expandedGlanceIDs = appState.enabledGlanceIDs
             islands.append(island)
             island.panel.alphaValue = 0
             island.panel.orderFrontRegardless()
@@ -338,7 +448,7 @@ final class IslandWindowController {
 
     /// Fade each panel in or out according to the full-screen setting.
     private func updateVisibility() {
-        let alert = islands.contains { $0.ui.toast != nil }
+        let alert = islands.contains { $0.ui.toast?.isAlert == true }
             || { if case .expiring = appState.caffeineState { return true } else { return false } }()
         for island in islands {
             let visible: Bool
@@ -438,7 +548,10 @@ final class IslandWindowController {
         if inside {
             island.collapseWork?.cancel()
             island.collapseWork = nil
-            if !ui.hovering { ui.hovering = true }
+            if !ui.hovering {
+                ui.hovering = true
+                appState.islandDidExpand()
+            }
         } else if ui.hovering, island.collapseWork == nil {
             let work = DispatchWorkItem { [weak island] in
                 island?.ui.hovering = false

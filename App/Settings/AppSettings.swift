@@ -100,6 +100,26 @@ final class AppSettings: ObservableObject {
     @Published var batteryThreshold: Int { didSet { save(batteryThreshold, Key.batteryThreshold) } }
     @Published var onlyOnPowerAdapter: Bool { didSet { save(onlyOnPowerAdapter, Key.onlyOnPowerAdapter) } }
 
+    // MARK: Glances (feature 002, data-model §5). Both off by default (FR-001).
+
+    static let glanceIntervalChoices = [5, 10, 15, 30]
+
+    @Published var usageGlanceEnabled: Bool { didSet { save(usageGlanceEnabled, Key.usageEnabled) } }
+    @Published var usageIntervalMinutes: Int { didSet { save(usageIntervalMinutes, Key.usageInterval) } }
+    /// One toast at 80 % and at 100 % per reset window (FR-018).
+    @Published var usageNudges: Bool { didSet { save(usageNudges, Key.usageNudges) } }
+    /// User-chosen `claude` path ("Locate…"); empty = auto-detect.
+    @Published var claudePath: String { didSet { saveOptional(claudePath, Key.claudePath) } }
+
+    @Published var inboxGlanceEnabled: Bool { didSet { save(inboxGlanceEnabled, Key.inboxEnabled) } }
+    @Published var inboxIntervalMinutes: Int { didSet { save(inboxIntervalMinutes, Key.inboxInterval) } }
+    @Published var inboxParticipatingOnly: Bool { didSet { save(inboxParticipatingOnly, Key.inboxParticipating) } }
+    @Published var inboxShowWhenEmpty: Bool { didSet { save(inboxShowWhenEmpty, Key.inboxShowWhenEmpty) } }
+    /// User-chosen `gh` path ("Locate…"); empty = auto-detect.
+    @Published var ghPath: String { didSet { saveOptional(ghPath, Key.ghPath) } }
+    /// The user confirmed that the app may use the GitHub CLI's sign-in (FR-021).
+    @Published var confirmedUseOfGH: Bool { didSet { save(confirmedUseOfGH, Key.confirmedUseOfGH) } }
+
     private enum Key {
         static let islandStyle = "islandStyle"
         static let hideIslandWhenIdle = "hideIslandWhenIdle"
@@ -114,6 +134,16 @@ final class AppSettings: ObservableObject {
         static let hotKeyEnabled = "hotKeyEnabled"
         static let batteryThreshold = "batteryThreshold"
         static let onlyOnPowerAdapter = "onlyOnPowerAdapter"
+        static let usageEnabled = "glance.usage.enabled"
+        static let usageInterval = "glance.usage.intervalMinutes"
+        static let usageNudges = "glance.usage.nudges"
+        static let claudePath = "glance.usage.claudePath"
+        static let inboxEnabled = "glance.inbox.enabled"
+        static let inboxInterval = "glance.inbox.intervalMinutes"
+        static let inboxParticipating = "glance.inbox.participatingOnly"
+        static let inboxShowWhenEmpty = "glance.inbox.showWhenEmpty"
+        static let ghPath = "glance.inbox.ghPath"
+        static let confirmedUseOfGH = "glance.inbox.confirmedUseOfGH"
     }
 
     init(defaults: UserDefaults = .standard) {
@@ -141,6 +171,16 @@ final class AppSettings: ObservableObject {
         hotKeyEnabled = bool(Key.hotKeyEnabled, true)
         batteryThreshold = int(Key.batteryThreshold, 0, in: Self.batteryThresholdChoices)
         onlyOnPowerAdapter = bool(Key.onlyOnPowerAdapter, false)
+        usageGlanceEnabled = bool(Key.usageEnabled, false)
+        usageIntervalMinutes = int(Key.usageInterval, 15, in: Self.glanceIntervalChoices)
+        usageNudges = bool(Key.usageNudges, true)
+        claudePath = defaults.string(forKey: Key.claudePath) ?? ""
+        inboxGlanceEnabled = bool(Key.inboxEnabled, false)
+        inboxIntervalMinutes = int(Key.inboxInterval, 15, in: Self.glanceIntervalChoices)
+        inboxParticipatingOnly = bool(Key.inboxParticipating, false)
+        inboxShowWhenEmpty = bool(Key.inboxShowWhenEmpty, false)
+        ghPath = defaults.string(forKey: Key.ghPath) ?? ""
+        confirmedUseOfGH = bool(Key.confirmedUseOfGH, false)
     }
 
     /// Read before `AppSettings` exists, so a Dock-only launch never waits
@@ -163,5 +203,10 @@ final class AppSettings: ObservableObject {
 
     private func save(_ value: Any, _ key: String) {
         defaults.set(value, forKey: key)
+    }
+
+    /// Empty string = "not set": remove the key instead of storing "".
+    private func saveOptional(_ value: String, _ key: String) {
+        if value.isEmpty { defaults.removeObject(forKey: key) } else { defaults.set(value, forKey: key) }
     }
 }

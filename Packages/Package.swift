@@ -18,6 +18,7 @@ let package = Package(
         .library(name: "PowerAssertions", targets: ["PowerAssertions"]),
         .library(name: "SleepClock", targets: ["SleepClock"]),
         .library(name: "BuiltInProfiles", targets: ["BuiltInProfiles"]),
+        .library(name: "GlanceKit", targets: ["GlanceKit"]),
     ],
     targets: [
         .target(name: "ProfileKit"),
@@ -28,6 +29,9 @@ let package = Package(
         ),
         .target(name: "PowerAssertions"),
         .target(name: "SleepClock"),
+        // Shared infrastructure for the opt-in "glance" profiles (feature 002):
+        // refresh scheduling, helper processes, tool lookup, requirement checks.
+        .target(name: "GlanceKit"),
         .target(
             name: "BuiltInProfiles",
             dependencies: [
@@ -36,8 +40,10 @@ let package = Package(
                 "IslandCore",
                 "PowerAssertions",
                 "SleepClock",
+                "GlanceKit",
             ],
-            path: "Profiles"
+            path: "Profiles",
+            resources: [.process("GitHubInboxProfile/Resources")]
         ),
 
         // Test targets (Tests/ lives at repo root per plan.md).
@@ -50,8 +56,10 @@ let package = Package(
                 "PowerAssertions",
                 "SleepClock",
                 "BuiltInProfiles",
+                "GlanceKit",
             ],
-            path: "Tests/UnitTests"
+            path: "Tests/UnitTests",
+            resources: [.copy("Fixtures")]
         ),
         .testTarget(
             name: "ContractTests",
@@ -60,6 +68,7 @@ let package = Package(
                 "AnimationKit",
                 "IslandCore",
                 "BuiltInProfiles",
+                "GlanceKit",
             ],
             path: "Tests/ContractTests"
         ),
@@ -72,6 +81,7 @@ let package = Package(
                 "PowerAssertions",
                 "SleepClock",
                 "BuiltInProfiles",
+                "GlanceKit",
             ],
             path: "Tests/IntegrationTests"
         ),

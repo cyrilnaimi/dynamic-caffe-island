@@ -13,6 +13,12 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         self.settings = settings
     }
 
+    /// Opens Settings on `tab` (e.g. `.glances` from a blocked glance, FR-039).
+    func show(tab: SettingsView.Tab) {
+        UserDefaults.standard.set(tab.rawValue, forKey: "settingsTab")
+        show()
+    }
+
     func show() {
         LaunchAtLogin.shared.refresh()
         if let window {
@@ -51,7 +57,7 @@ struct SettingsView: View {
     /// Re-opens on the tab used last.
     @AppStorage("settingsTab") private var tab = Tab.general
 
-    enum Tab: String, Hashable { case general, island, menuBar, battery }
+    enum Tab: String, Hashable { case general, island, menuBar, battery, glances }
 
     var body: some View {
         TabView(selection: $tab) {
@@ -67,6 +73,9 @@ struct SettingsView: View {
             BatteryTab(settings: settings)
                 .tabItem { Label("Battery", systemImage: "battery.75") }
                 .tag(Tab.battery)
+            GlancesTab(settings: settings)
+                .tabItem { Label("Glances", systemImage: "circle.circle") }
+                .tag(Tab.glances)
         }
         .padding(.top, 8)
         .frame(width: 500)

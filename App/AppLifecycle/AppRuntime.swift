@@ -18,6 +18,7 @@ final class AppRuntime {
     private(set) lazy var island = IslandWindowController(appState: state, settings: settings)
     private lazy var untilPicker = UntilPickerController(state: state)
     private lazy var settingsWindow = SettingsWindowController(settings: settings)
+    private(set) lazy var glances = GlanceRuntime(state: state, settings: settings)
     private let hotKey = GlobalHotKey()
     private var started = false
     private var cancellables = Set<AnyCancellable>()
@@ -34,6 +35,9 @@ final class AppRuntime {
         started = true
         await state.bootstrap()
         island.start()
+        glances.openSettings = { [weak self] in self?.settingsWindow.show(tab: .glances) }
+        glances.notify = { [weak self] in self?.island.flash($0) }
+        await glances.start()
 
         settings.$hotKeyEnabled
             .sink { [weak self] enabled in

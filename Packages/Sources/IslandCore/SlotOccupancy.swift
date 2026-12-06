@@ -26,16 +26,42 @@ public enum SlotOccupancy: Sendable, Equatable {
     }
 }
 
+/// A glance profile currently shown in the island's glance cluster
+/// (glance-contract GA-2).
+public struct GlanceOccupancy: Sendable, Equatable {
+    public let profileID: ProfileID
+    public let state: AnyProfileState
+    /// Worth showing even when the island hides while idle (FR-003a).
+    public let isNoteworthy: Bool
+
+    public init(profileID: ProfileID, state: AnyProfileState, isNoteworthy: Bool = false) {
+        self.profileID = profileID
+        self.state = state
+        self.isNoteworthy = isNoteworthy
+    }
+}
+
 public struct SlotState: Sendable, Equatable {
     public var primary: SlotOccupancy
     public var secondary: SlotOccupancy
+    /// Glance cluster, in registration order, at most `maxGlances`.
+    public var glances: [GlanceOccupancy]
 
-    public init(primary: SlotOccupancy = .empty, secondary: SlotOccupancy = .empty) {
+    public static let maxGlances = 2
+
+    public init(
+        primary: SlotOccupancy = .empty,
+        secondary: SlotOccupancy = .empty,
+        glances: [GlanceOccupancy] = []
+    ) {
         self.primary = primary
         self.secondary = secondary
+        self.glances = glances
     }
 
     public static let empty = SlotState(primary: .empty, secondary: .empty)
 
+    /// Both slots empty. Glances are deliberately not counted, so callers
+    /// written before glances existed keep their meaning.
     public var isAllEmpty: Bool { primary.isEmpty && secondary.isEmpty }
 }

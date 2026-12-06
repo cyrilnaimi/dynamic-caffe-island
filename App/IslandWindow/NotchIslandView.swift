@@ -100,12 +100,24 @@ struct NotchIslandView: View {
                     .frame(height: ui.stripHeight)
                     .opacity(mode == .idle || mode == .live ? 1 : 0)
                 if mode == .toast {
-                    ToastRow(text: ui.toast ?? "")
+                    toastBody
                         .transition(reveal)
                 }
                 if mode == .expanded {
-                    ExpandedPanel(state: state)
-                        .transition(reveal)
+                    VStack(alignment: .leading, spacing: 10) {
+                        ExpandedPanel(state: state)
+                        // Glance sections (feature 002), one per enabled glance.
+                        ForEach(ui.expandedGlanceIDs, id: \.self) { id in
+                            Rectangle()
+                                .fill(Color.white.opacity(0.12))
+                                .frame(height: 1)
+                                .accessibilityHidden(true)
+                            if let section = state.glanceExpandedView(id: id) {
+                                section
+                            }
+                        }
+                    }
+                    .transition(reveal)
                 }
                 Spacer(minLength: 0)
             }
@@ -123,19 +135,48 @@ struct NotchIslandView: View {
         .preferredColorScheme(.dark)
     }
 
+    @ViewBuilder
+    private var toastBody: some View {
+        switch ui.toast {
+        case let .text(text):
+            ToastRow(text: text)
+        case let .glance(id, glanceState, _):
+            state.glanceToastView(id: id, state: glanceState)
+                .padding(.top, 10)
+        case nil:
+            EmptyView()
+        }
+    }
+
     // MARK: Top strip (wings either side of the real / simulated notch)
 
     @ViewBuilder
     private var strip: some View {
+        let glances = ui.visibleGlances(for: mode)
         HStack(spacing: 0) {
-            leftWing
+            HStack(spacing: 8) {
+                leftWing
+                    .accessibilityHidden(true)
+                if !glances.isEmpty {
+                    // In the wing without the countdown, so it never moves it.
+                    GlanceCluster(state: state, glances: glances, compressUsage: ui.compressUsage(for: mode))
+                }
+            }
             Spacer(minLength: ui.stripGap)
             rightWing
+                .accessibilityHidden(true)
         }
         .font(.system(size: 12, weight: .semibold, design: .rounded))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(stripAccessibilityLabel))
-        .accessibilityAddTraits(.updatesFrequently)
+        // The caffeine sentence, then each glance as its own element.
+        .accessibilityElement(children: .contain)
+        .overlay(alignment: .center) {
+            Color.clear
+                .frame(width: 1, height: 1)
+                .accessibilityElement()
+                .accessibilityLabel(Text(stripAccessibilityLabel))
+                .accessibilityAddTraits(.updatesFrequently)
+                .accessibilitySortPriority(1)
+        }
     }
 
     /// The same words the strip shows, as one VoiceOver sentence.

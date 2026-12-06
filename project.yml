@@ -76,6 +76,8 @@ targets:
         product: SleepClock
       - package: DynamicCaffeIslandPackages
         product: BuiltInProfiles
+      - package: DynamicCaffeIslandPackages
+        product: GlanceKit
 
 schemes:
   DynamicCaffeIsland:
