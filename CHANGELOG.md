@@ -6,6 +6,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+## [0.2.0-alpha.1] — 2026-12-06
+
+Pre-release, **Apple silicon only** (arm64). Intel Macs: build from source
+(`ARCHS=x86_64 scripts/build-release.sh`) or use 0.1.0. Ad-hoc signed: the
+first time, right-click the app → Open.
+
 ### Added
 
 - **Glances**: optional indicators next to the keep-awake countdown, off

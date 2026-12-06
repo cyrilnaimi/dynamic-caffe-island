@@ -2,6 +2,9 @@ name: Release
 
 # Push a tag like `v0.2.0` to publish a release:
 #   1. build ONE universal (arm64 + x86_64) .app on Apple silicon
+#      (or run the workflow by hand with `tag` and `arch` to publish an
+#      Apple-silicon-only or Intel-only build: gh workflow run release.yml
+#      --ref <branch> -f tag=v0.2.0-alpha.1 -f arch=arm64)
 #   2. sign + notarize it when Developer ID secrets are configured
 #      (otherwise ad-hoc sign — users must right-click → Open the first time)
 #   3. smoke-test that exact artifact natively on Intel AND Apple silicon
@@ -17,6 +20,16 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to create (e.g. v0.2.0-alpha.1). Empty: build and test only."
+        required: false
+        default: ""
+      arch:
+        description: "Architectures to build"
+        type: choice
+        options: [universal, arm64, x86_64]
+        default: universal
 
 permissions:
   contents: read
@@ -27,16 +40,29 @@ jobs:
     timeout-minutes: 40
     env:
       HAS_SIGNING: ${{ secrets.MACOS_CERT_P12_BASE64 != '' }}
+      # A pushed tag, or the `tag` input of a manual run.
+      RELEASE_TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
+      ARCH_CHOICE: ${{ inputs.arch || 'universal' }}
     outputs:
       version: ${{ steps.version.outputs.version }}
+      archs: ${{ steps.version.outputs.archs }}
+      label: ${{ steps.version.outputs.label }}
     steps:
       - uses: actions/checkout@v7
 
       - id: version
         run: |
-          v="${GITHUB_REF_NAME#v}"
+          v="${RELEASE_TAG#v}"
           [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+ ]] || v="0.0.0-dev.${GITHUB_RUN_NUMBER}"
           echo "version=$v" >> "$GITHUB_OUTPUT"
+          case "$ARCH_CHOICE" in
+            arm64)  archs="arm64";        suffix="-arm64";  label=" (Apple silicon)" ;;
+            x86_64) archs="x86_64";       suffix="-x86_64"; label=" (Intel)" ;;
+            *)      archs="arm64 x86_64"; suffix="";        label="" ;;
+          esac
+          echo "label=$label" >> "$GITHUB_OUTPUT"
+          echo "archs=$archs" >> "$GITHUB_OUTPUT"
+          echo "suffix=$suffix" >> "$GITHUB_OUTPUT"
           # CFBundleShortVersionString must be numeric (x.y.z): drop -alpha.1 etc.
           echo "marketing=${v%%-*}" >> "$GITHUB_OUTPUT"
 
@@ -51,14 +77,17 @@ jobs:
           sed -i '' "s/MARKETING_VERSION: \".*\"/MARKETING_VERSION: \"${{ steps.version.outputs.marketing }}\"/" project.yml
           sed -i '' "s/CURRENT_PROJECT_VERSION: \".*\"/CURRENT_PROJECT_VERSION: \"${GITHUB_RUN_NUMBER}\"/" project.yml
 
-      - name: Build universal app
+      - name: Build app (${{ steps.version.outputs.archs }})
+        env:
+          ARCHS: ${{ steps.version.outputs.archs }}
         run: scripts/build-release.sh
 
-      - name: Verify both architectures
+      - name: Verify architectures
         run: |
           archs=$(lipo -archs "dist/Caffe Island.app/Contents/MacOS/Caffe Island")
-          echo "architectures: $archs"
-          [[ "$archs" == *x86_64* && "$archs" == *arm64* ]]
+          echo "architectures: $archs (expected: ${{ steps.version.outputs.archs }})"
+          for a in ${{ steps.version.outputs.archs }}; do [[ " $archs " == *" $a "* ]] || exit 1; done
+          [[ $(wc -w <<< "$archs") -eq $(wc -w <<< "${{ steps.version.outputs.archs }}") ]]
 
       - name: Import Developer ID certificate
         if: env.HAS_SIGNING == 'true'
@@ -85,7 +114,7 @@ jobs:
 
       - name: Package
         run: |
-          v=${{ steps.version.outputs.version }}
+          v=${{ steps.version.outputs.version }}${{ steps.version.outputs.suffix }}
           ditto -c -k --keepParent "dist/Caffe Island.app" "dist/CaffeIsland-$v.zip"
           mkdir -p dmg && cp -R "dist/Caffe Island.app" dmg/ && ln -s /Applications dmg/Applications
           hdiutil create -volname "Caffe Island" -srcfolder dmg -ov -format UDZO "dist/CaffeIsland-$v.dmg"
@@ -97,7 +126,7 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
         run: |
-          v=${{ steps.version.outputs.version }}
+          v=${{ steps.version.outputs.version }}${{ steps.version.outputs.suffix }}
           codesign --sign "Developer ID Application" --timestamp "dist/CaffeIsland-$v.dmg"
           xcrun notarytool submit "dist/CaffeIsland-$v.dmg" \
             --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" --password "$APPLE_APP_PASSWORD" --wait
@@ -134,14 +163,17 @@ jobs:
         with:
           name: release
           path: dist
+      # Only on runners whose architecture the build contains.
       - name: Unpack the released zip
+        if: contains(needs.build.outputs.archs, matrix.arch == 'intel' && 'x86_64' || 'arm64')
         run: ditto -x -k dist/*.zip "$RUNNER_TEMP/app"
       - name: Launch natively and exercise keep-awake
+        if: contains(needs.build.outputs.archs, matrix.arch == 'intel' && 'x86_64' || 'arm64')
         run: scripts/smoke-test.sh "$RUNNER_TEMP/app/Caffe Island.app"
 
   publish:
     needs: [build, smoke]
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && startsWith(inputs.tag, 'v'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -153,10 +185,13 @@ jobs:
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
         run: |
           # Tags with a suffix (v0.1.0-alpha.1, v0.2.0-rc1) are pre-releases.
-          pre=(); [[ "$GITHUB_REF_NAME" == *-* ]] && pre=(--prerelease)
-          gh release create "$GITHUB_REF_NAME" dist/* \
+          pre=(); [[ "$TAG" == *-* ]] && pre=(--prerelease)
+          # A manual run creates the tag on the commit it built.
+          gh release create "$TAG" dist/* \
             --repo "$GITHUB_REPOSITORY" \
-            --title "Caffe Island ${{ needs.build.outputs.version }}" \
+            --target "$GITHUB_SHA" \
+            --title "Caffe Island ${{ needs.build.outputs.version }}${{ needs.build.outputs.label }}" \
             --generate-notes "${pre[@]}"

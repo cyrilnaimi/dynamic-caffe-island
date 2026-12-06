@@ -3,6 +3,7 @@
 # optionally install it to /Applications so Spotlight indexes its shortcuts.
 #
 #   scripts/build-release.sh            # build into ./dist
+#   ARCHS=arm64 scripts/build-release.sh   # Apple silicon only (or x86_64)
 #   scripts/build-release.sh --install  # build + copy to /Applications + launch
 set -euo pipefail
 
@@ -10,6 +11,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DERIVED="${DERIVED_DATA:-$ROOT/.build-xcode}"
 DIST="$ROOT/dist"
 APP_NAME="Caffe Island.app"
+ARCHS="${ARCHS:-arm64 x86_64}"
 
 cd "$ROOT"
 xcodegen generate --quiet
@@ -24,7 +26,7 @@ if ! xcodebuild \
   -scheme DynamicCaffeIsland \
   -configuration Release \
   -derivedDataPath "$DERIVED" \
-  ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO \
+  ARCHS="$ARCHS" ONLY_ACTIVE_ARCH=NO \
   build >"$LOG" 2>&1; then
   grep -E "error:" "$LOG" | sort -u >&2
   echo "BUILD FAILED — full log: $LOG" >&2
