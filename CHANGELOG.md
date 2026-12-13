@@ -6,6 +6,18 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+## [0.2.0-alpha.2] — 2026-12-13
+
+Pre-release, **Apple silicon only** (arm64). Intel Macs: build from source
+(`ARCHS=x86_64 scripts/build-release.sh`). Ad-hoc signed: the first time,
+right-click the app → Open.
+
+### Fixed
+
+- **Claude usage** showed nothing with Claude Code 2.1.346 and later: its
+  `/usage` report now puts a progress segment before the reset time
+  (`4% used · 3h 41m of 5h · resets …`), and those lines are read again.
+
 ## [0.2.0-alpha.1] — 2026-12-06
 
 Pre-release, **Apple silicon only** (arm64). Intel Macs: build from source

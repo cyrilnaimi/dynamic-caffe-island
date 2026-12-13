@@ -8,6 +8,9 @@ import Foundation
 ///   `Current week (all models): 23% used · resets Dec 9 at 3pm (Europe/Zurich)`
 ///   `Current week (Fable): 18% used · resets Dec 9 at 3pm (Europe/Zurich)`
 /// and ignores everything else, so added sections don't break it.
+/// Since Claude Code 2.1.34x a progress segment can sit between the two
+/// halves (`4% used · 3h 41m of 5h · resets …`, `· day 4 of 7 ·`): any
+/// such segment is skipped.
 public enum UsageReportParser {
     public static func parse(result: String, observedAt: Date, timeZone: TimeZone = .current) -> UsageParseOutcome {
         var session: UsageWindow?
@@ -45,8 +48,10 @@ public enum UsageReportParser {
     // MARK: Lines
 
     // "Current session: 2% used · resets …" / "Current week (X): 23% used …"
+    // Segments between "used" and "resets" (e.g. "· 3h 41m of 5h") are
+    // skipped; a line with no reset clause still matches.
     private static let lineRegex = try! NSRegularExpression(
-        pattern: #"^Current (session|week \(([^)]+)\))\s*:\s*(\d{1,3})\s*%\s*used(?:\s*[·•|-]\s*resets\s+(.+?))?\s*$"#,
+        pattern: #"^Current (session|week \(([^)]+)\))\s*:\s*(\d{1,3})\s*%\s*used\b(?:.*?[·•|-]\s*resets\s+(.+?)\s*$|.*$)"#,
         options: [.caseInsensitive]
     )
 

@@ -48,6 +48,27 @@ final class UsageReportParserTests: XCTestCase {
         XCTAssertEqual(s.weekModel?.usedPercent, 18)
     }
 
+    /// Claude Code 2.1.346 adds a progress segment before "resets".
+    func testCapturedProgressSegment() throws {
+        let observed = Self.date(2026, 12, 13, 12, 19)
+        let s = try XCTUnwrap(snapshot(try parse("2026-12-13-progress", at: observed)))
+        XCTAssertEqual(s.session, UsageWindow(kind: .session, usedPercent: 4, resetsAt: Self.date(2026, 12, 13, 16, 0)))
+        XCTAssertEqual(s.weekAll, UsageWindow(kind: .weekAll, usedPercent: 24, resetsAt: Self.date(2026, 12, 16, 15, 0)))
+        XCTAssertEqual(s.weekModel, UsageWindow(kind: .weekModel("Fable"), usedPercent: 31, resetsAt: Self.date(2026, 12, 16, 15, 0)))
+        XCTAssertEqual(s.ringCount, 3)
+    }
+
+    func testProgressSegmentWithoutReset() {
+        let out = UsageReportParser.parse(
+            result: "Current session: 7% used · 1h 2m of 5h\nCurrent week (all models): 9% used · day 1 of 7",
+            observedAt: Self.observed, timeZone: Self.zurich
+        )
+        guard case let .ok(s) = out else { return XCTFail("\(out)") }
+        XCTAssertEqual(s.session?.usedPercent, 7)
+        XCTAssertNil(s.session?.resetsAt)
+        XCTAssertEqual(s.weekAll?.usedPercent, 9)
+    }
+
     // MARK: Synthetic fixtures
 
     func testNoModelLineGivesTwoRings() throws {
